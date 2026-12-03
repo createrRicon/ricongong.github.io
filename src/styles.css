@@ -1,0 +1,358 @@
+:root {
+  --bg: #121315;
+  --fg: #ffffff;
+  --fg-muted: rgba(255, 255, 255, 0.72);
+  --font-display: 'Krona One', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-card: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 25px 24px 64px;
+  overflow-x: hidden;
+}
+
+.page-inner {
+  width: 100%;
+  max-width: 1200px;
+}
+
+/* Header */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header-icon {
+  width: 41px;
+  height: 41px;
+  display: block;
+}
+
+.header-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.header-subtitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.header-year {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 200;
+  line-height: 1.2;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* Desktop Bento */
+.bento-desktop {
+  position: relative;
+  width: 1200px;
+  height: 652px;
+}
+
+.bento-card {
+  position: absolute;
+  display: block;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  will-change: transform, width, height, left, top;
+}
+
+.bento-card:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  z-index: 10;
+}
+
+.bento-banner {
+  background: rgb(0, 0, 125);
+  cursor: default;
+}
+
+.card-art {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  display: block;
+}
+
+.card-copy {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.card-copy-bottom {
+  gap: 6px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.card-desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--fg);
+  max-width: 92%;
+}
+
+.card-desc-below {
+  margin-top: 2px;
+}
+
+/* Center Banner */
+.banner-year {
+  position: absolute;
+  top: 20px;
+  right: 54px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 200;
+  color: var(--fg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.banner-art {
+  position: absolute;
+  right: 14px;
+  top: 48px;
+  width: 280px;
+  height: auto;
+  pointer-events: none;
+}
+
+.banner-copy {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.banner-subtitle {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* Intern Projects Decorative Spheres */
+.intern-spheres {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sphere {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(0.6px);
+}
+
+.sphere-1 {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.45;
+}
+
+.sphere-2 {
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.45;
+}
+
+.sphere-3 {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.72;
+}
+
+.sphere-4 {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.25;
+}
+
+/* Mobile Layout */
+.is-mobile.page-shell {
+  padding: 24px 32px 48px;
+}
+
+.is-mobile .page-inner {
+  max-width: 340px;
+}
+
+.is-mobile .site-header {
+  margin-bottom: 20px;
+}
+
+.is-mobile .header-brand {
+  gap: 6px;
+}
+
+.is-mobile .header-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.is-mobile .header-title {
+  font-size: 20px;
+}
+
+.is-mobile .header-subtitle {
+  font-size: 13px;
+}
+
+.is-mobile .header-year {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.bento-mobile {
+  position: relative;
+  width: 100%;
+  height: 688px;
+}
+
+.card-art-mobile {
+  position: absolute;
+  pointer-events: none;
+  display: block;
+}
+
+.art-ai {
+  width: 112px;
+  right: 12px;
+  top: 10px;
+}
+
+.art-code {
+  width: 114px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 18px;
+}
+
+.art-mobile {
+  width: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+}
+
+.art-brand {
+  width: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 14px;
+}
+
+.art-resume {
+  width: 210px;
+  right: -70px;
+  top: 16px;
+}
+
+.card-copy-mobile {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.card-title-mobile {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+.card-desc-mobile {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--fg);
+}

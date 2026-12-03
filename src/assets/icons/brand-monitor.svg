@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="27" viewBox="-4 -4 28 27" fill="none" id="svg-430265417_1206">
+<path d="M8.25 9.5C7.69772 9.5 7.25 9.94771 7.25 10.5C7.25 11.0523 7.69772 11.5 8.25 11.5H11.75C12.3023 11.5 12.75 11.0523 12.75 10.5C12.75 9.94771 12.3023 9.5 11.75 9.5H8.25Z" fill="url(#svg-430265417_1206_paint0_linear_657_22255)"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M11 15H17C18.6569 15 20 13.6569 20 12V3C20 1.34315 18.6569 0 17 0H3C1.34315 0 0 1.34315 0 3V12C0 13.6569 1.34315 15 3 15H9V17H4C3.44772 17 3 17.4477 3 18C3 18.5523 3.44772 19 4 19H16C16.5523 19 17 18.5523 17 18C17 17.4477 16.5523 17 16 17H11V15ZM3 2C2.44772 2 2 2.44772 2 3V12C2 12.5523 2.44772 13 3 13H17C17.5523 13 18 12.5523 18 12V3C18 2.44772 17.5523 2 17 2H3Z" fill="url(#svg-430265417_1206_paint1_linear_657_22255)"/>
+<defs>
+<linearGradient id="svg-430265417_1206_paint0_linear_657_22255" x1="10" y1="0" x2="10" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="svg-430265417_1206_paint1_linear_657_22255" x1="10" y1="0" x2="10" y2="19" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
