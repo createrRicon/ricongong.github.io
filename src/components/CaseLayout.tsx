@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Pause, Play } from 'kubai-icons-react';
+import { Pause, Play } from 'kubai-icons-react/line';
 
 export interface NextTrackInfo {
   label: string;

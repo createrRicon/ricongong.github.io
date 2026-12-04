@@ -1,31 +1,34 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ZoomableImage } from './CaseLayout';
 
-export interface CalloutPin {
+export interface CommentPin {
   id: string;
-  /** Vertical position on image in percentage (0-100) */
-  yPercent: number;
-  /** Horizontal anchor on image in percentage (0-100) */
+  num: string;
   xPercent: number;
+  yPercent: number;
+  title: string;
   text: string;
 }
 
-interface CompetitorShowcaseProps {
-  brand: 'notion' | 'airtable';
+export interface CompetitorTabData {
+  id: 'notion' | 'airtable';
   name: string;
-  items: Array<{
+  tagline: string;
+  screens: Array<{
     image: string;
     alt: string;
-    pins: CalloutPin[];
+    pins: CommentPin[];
   }>;
 }
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+interface CompetitorTabsProps {
+  tabs: CompetitorTabData[];
+}
 
 export function NotionLogo() {
   return (
-    <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <path
         d="M6.017 4.313l55.333 -4.087c6.797 -0.583 8.543 -0.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277 -1.553 6.807 -6.99 7.193L24.467 99.967c-4.08 0.193 -6.023 -0.39 -8.16 -3.113L3.3 79.94c-2.333 -3.113 -3.3 -5.443 -3.3 -8.167V11.113c0 -3.497 1.553 -6.413 6.017 -6.8z"
         fill="#FFFFFF"
@@ -42,7 +45,7 @@ export function NotionLogo() {
 
 export function AirtableLogo() {
   return (
-    <svg width="36" height="36" viewBox="0 0 200 170" fill="none" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 200 170" fill="none" aria-hidden="true">
       <path
         d="M90.0389 12.3675L24.0799 39.6605C18.9029 41.8015 18.9729 49.1585 24.1889 51.2005L90.4159 77.1295C96.5579 79.5345 103.38 79.5345 109.522 77.1295L175.749 51.2005C180.965 49.1585 181.035 41.8015 175.858 39.6605L109.899 12.3675C103.541 9.7365 96.3969 9.7365 90.0389 12.3675Z"
         fill="#FCB400"
@@ -63,92 +66,135 @@ export function AirtableLogo() {
   );
 }
 
-export function CompetitorShowcase({ brand, name, items }: CompetitorShowcaseProps) {
-  const [activePin, setActivePin] = useState<string | null>(null);
+export function FigmaCommentPin({
+  pin,
+  isOpen,
+  onToggle,
+  preferLeft = false,
+}: {
+  pin: CommentPin;
+  isOpen: boolean;
+  onToggle: () => void;
+  preferLeft?: boolean;
+}) {
+  const alignRight = preferLeft || pin.xPercent > 55;
 
   return (
-    <div className="competitor-block">
-      <div className="competitor-header">
-        {brand === 'notion' ? <NotionLogo /> : <AirtableLogo />}
-        <h3>{name}</h3>
-      </div>
+    <div
+      className={`figma-pin-anchor ${isOpen ? 'is-open' : ''}`}
+      style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
+    >
+      <button
+        type="button"
+        className={`figma-pin-btn ${isOpen ? 'is-open' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggle();
+        }}
+        aria-expanded={isOpen}
+        aria-label={`查看批注 ${pin.num}：${pin.title}`}
+      >
+        <span className="figma-pin-avatar">R</span>
+      </button>
 
-      <div className="callout-showcase-grid">
-        {items.map((item, idx) => (
+      <AnimatePresence>
+        {isOpen && (
           <motion.div
-            key={idx}
-            className="callout-item"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: 0.48, delay: idx * 0.1, ease: EASE_OUT }}
+            className={`figma-comment-card ${alignRight ? 'align-right' : ''}`}
+            initial={{ opacity: 0, scale: 0.92, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 4 }}
+            transition={{ duration: 0.16 }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="callout-stage">
-              <div className="callout-image-col">
-                <ZoomableImage
-                  src={item.image}
-                  alt={item.alt}
-                  className="callout-img"
-                />
-                {/* Dots and full-span horizontal leader lines positioned on the UI screenshot */}
-                {item.pins.map((pin) => {
-                  const isHighlighted = activePin === pin.id;
-                  return (
-                    <div key={pin.id}>
-                      <span
-                        className={`callout-leader-line ${isHighlighted ? 'is-active' : ''}`}
-                        style={{
-                          top: `${pin.yPercent}%`,
-                          left: `${pin.xPercent}%`,
-                        }}
-                        aria-hidden="true"
-                      />
-                      <button
-                        type="button"
-                        className={`callout-dot ${isHighlighted ? 'is-active' : ''}`}
-                        style={{ top: `${pin.yPercent}%`, left: `${pin.xPercent}%` }}
-                        onMouseEnter={() => setActivePin(pin.id)}
-                        onMouseLeave={() => setActivePin(null)}
-                        onClick={() =>
-                          setActivePin((prev) => (prev === pin.id ? null : pin.id))
-                        }
-                        aria-label={pin.text}
-                      >
-                        <span className="callout-dot-core" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="callout-notes-col">
-                {item.pins.map((pin, pIdx) => {
-                  const isHighlighted = activePin === pin.id;
-                  return (
-                    <motion.div
-                      key={pin.id}
-                      className={`callout-note-box ${isHighlighted ? 'is-active' : ''}`}
-                      style={{ top: `${pin.yPercent}%` }}
-                      initial={{ opacity: 0, x: 14 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{
-                        duration: 0.36,
-                        delay: 0.12 + pIdx * 0.08,
-                        ease: EASE_OUT,
-                      }}
-                      onMouseEnter={() => setActivePin(pin.id)}
-                      onMouseLeave={() => setActivePin(null)}
-                    >
-                      {pin.text}
-                    </motion.div>
-                  );
-                })}
-              </div>
+            <div className="figma-comment-head">
+              <span className="figma-comment-avatar">R</span>
+              <span className="figma-comment-author">Ricon</span>
+              <span className="figma-comment-tag">{pin.title}</span>
+              <button
+                type="button"
+                className="figma-comment-close"
+                onClick={onToggle}
+                aria-label="关闭评论"
+              >
+                ✕
+              </button>
             </div>
+            <p className="figma-comment-body">{pin.text}</p>
           </motion.div>
-        ))}
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
+  const [activeTabId, setActiveTabId] = useState<CompetitorTabData['id']>(tabs[0].id);
+  const currentTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
+  const [openPinId, setOpenPinId] = useState<string | null>(
+    tabs[0].screens[0]?.pins[0]?.id ?? null
+  );
+
+  const handleSwitchTab = (tab: CompetitorTabData) => {
+    setActiveTabId(tab.id);
+    setOpenPinId(tab.screens[0]?.pins[0]?.id ?? null);
+  };
+
+  return (
+    <div className="competitor-tabs-shell" onClick={() => setOpenPinId(null)}>
+      <div className="competitor-tab-bar" role="tablist" aria-label="竞品调研切换">
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeTabId;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`competitor-tab-btn ${isActive ? 'is-active' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSwitchTab(tab);
+              }}
+            >
+              {tab.id === 'notion' ? <NotionLogo /> : <AirtableLogo />}
+              <span>{tab.name}</span>
+            </button>
+          );
+        })}
+        <span className="competitor-hint">点击图中评论图钉查看拆解笔记</span>
       </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentTab.id}
+          className="competitor-tab-stage"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.24 }}
+        >
+          {currentTab.screens.map((screen, idx) => (
+            <div key={idx} className="figma-annotated-frame">
+              <ZoomableImage
+                src={screen.image}
+                alt={screen.alt}
+                className="figma-annotated-img"
+              />
+              {screen.pins.map((pin) => (
+                <FigmaCommentPin
+                  key={pin.id}
+                  pin={pin}
+                  isOpen={openPinId === pin.id}
+                  onToggle={() =>
+                    setOpenPinId((prev) => (prev === pin.id ? null : pin.id))
+                  }
+                />
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

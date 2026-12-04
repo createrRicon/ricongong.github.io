@@ -1,14 +1,13 @@
-import { useState, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Heart,
   Pause,
   Play,
   Repeat,
   Shuffle,
   SkipBack,
   SkipForward,
-} from 'kubai-icons-react';
+} from 'kubai-icons-react/line';
 import { useAutoPlay } from './CaseLayout';
 
 interface TrackPlayerCardProps {
@@ -20,11 +19,6 @@ interface TrackPlayerCardProps {
   nextTo: string;
   shufflePool?: string[];
 }
-
-const WAVE_BARS = [
-  16, 26, 40, 22, 50, 34, 62, 44, 76, 52, 32, 68, 86, 56, 42, 74, 48, 30, 58, 38,
-  24, 44, 28, 18,
-];
 
 function formatTime(sec: number) {
   const s = Math.max(0, Math.floor(sec));
@@ -44,7 +38,6 @@ export function TrackPlayerCard({
 }: TrackPlayerCardProps) {
   const navigate = useNavigate();
   const { isPlaying, progress, togglePlay, stopPlay, seekTo, replay } = useAutoPlay();
-  const [liked, setLiked] = useState(false);
 
   const currentSec = Math.round(progress * durationSec);
 
@@ -73,40 +66,11 @@ export function TrackPlayerCard({
   };
 
   return (
-    <div className={`music-player-card ${isPlaying ? 'is-playing' : ''}`}>
-      <div className="player-header">
-        <div className="player-meta">
-          <span className="player-track-tag">{trackNumber}</span>
-          <h1 className="player-song-title">{title}</h1>
-          <p className="player-artist-desc">{description}</p>
-        </div>
-        <button
-          type="button"
-          className={`player-heart-btn ${liked ? 'is-liked' : ''}`}
-          onClick={() => setLiked((v) => !v)}
-          aria-label={liked ? '取消喜欢' : '喜欢这个项目'}
-          aria-pressed={liked}
-        >
-          <Heart size={20} fill={liked ? 'currentColor' : 'none'} />
-        </button>
-      </div>
-
-      {/* Audio Waveform */}
-      <div className="player-waveform" aria-hidden="true">
-        {WAVE_BARS.map((h, i) => {
-          const activeRatio = i / WAVE_BARS.length;
-          const isPassed = activeRatio <= Math.max(0.08, progress);
-          return (
-            <span
-              key={i}
-              className={`wave-bar ${isPassed ? 'is-active' : ''}`}
-              style={{
-                height: `${Math.round(h * 0.42)}px`,
-                animationDelay: `${(i % 7) * 0.11}s`,
-              }}
-            />
-          );
-        })}
+    <div className={`music-player-bare ${isPlaying ? 'is-playing' : ''}`}>
+      <div className="player-meta">
+        <span className="player-track-tag">{trackNumber}</span>
+        <h1 className="player-song-title">{title}</h1>
+        <p className="player-artist-desc">{description}</p>
       </div>
 
       {/* Interactive Progress Scrubber */}
@@ -136,7 +100,7 @@ export function TrackPlayerCard({
         </div>
       </div>
 
-      {/* Transport Controls */}
+      {/* Linear Transport Controls */}
       <div className="player-controls">
         <button
           type="button"
@@ -145,7 +109,7 @@ export function TrackPlayerCard({
           title="随机切换项目"
           aria-label="随机切换项目"
         >
-          <Shuffle size={18} />
+          <Shuffle size={20} strokeWidth={1.8} color="currentColor" />
         </button>
 
         <button
@@ -155,7 +119,7 @@ export function TrackPlayerCard({
           title="上一个项目"
           aria-label="上一个项目"
         >
-          <SkipBack size={20} />
+          <SkipBack size={22} strokeWidth={1.8} color="currentColor" />
         </button>
 
         <button
@@ -165,7 +129,11 @@ export function TrackPlayerCard({
           title={isPlaying ? '暂停自动播放' : '开始自动下滑浏览'}
           aria-label={isPlaying ? '暂停自动播放' : '开始自动下滑浏览'}
         >
-          {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+          {isPlaying ? (
+            <Pause size={24} strokeWidth={2} color="#121315" />
+          ) : (
+            <Play size={24} strokeWidth={2} color="#121315" />
+          )}
         </button>
 
         <button
@@ -175,7 +143,7 @@ export function TrackPlayerCard({
           title="下一个项目"
           aria-label="下一个项目"
         >
-          <SkipForward size={20} />
+          <SkipForward size={22} strokeWidth={1.8} color="currentColor" />
         </button>
 
         <button
@@ -185,7 +153,7 @@ export function TrackPlayerCard({
           title="从头播放"
           aria-label="从头播放"
         >
-          <Repeat size={18} />
+          <Repeat size={20} strokeWidth={1.8} color="currentColor" />
         </button>
       </div>
     </div>
