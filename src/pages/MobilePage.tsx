@@ -1,4 +1,5 @@
 import { CaseLayout, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
+import { TrackPlayerCard } from '../components/TrackPlayerCard';
 
 import coverPhones from '../assets/cases/mobile/cover-phones.png';
 import auditT0 from '../assets/cases/mobile/audit-t0.png';
@@ -33,18 +34,14 @@ export function MobilePage() {
           </Reveal>
 
           <Reveal immediate delay={0.14}>
-            <div className="track-player-card">
-              <span className="track-player-num">Track 3.</span>
-              <h1 className="track-player-title">移动端体验优化</h1>
-              <p className="track-player-desc">
-                移动端积累多年设计债务，功能堆砌、场景缺失。我选择「表格视图」作为切入点，用「卡片样式」替代「卡片视图」，以最小成本解决了 80% 的体验问题。
-              </p>
-              <div className="track-player-controls" aria-hidden="true">
-                <span>⏮</span>
-                <span className="play-pause">⏸</span>
-                <span>⏭</span>
-              </div>
-            </div>
+            <TrackPlayerCard
+              trackNumber="Track 3."
+              title="移动端体验优化"
+              description="移动端积累多年设计债务，功能堆砌、场景缺失。我选择「表格视图」作为切入点，用「卡片样式」替代「卡片视图」，以最小成本解决了 80% 的体验问题。"
+              durationSec={155}
+              prevTo="/case/code-block"
+              nextTo="/resume"
+            />
           </Reveal>
         </div>
       </section>

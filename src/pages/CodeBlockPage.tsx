@@ -1,4 +1,6 @@
-import { CaseLayout, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
+import { motion } from 'framer-motion';
+import { CaseLayout, LineReveal, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
+import { TrackPlayerCard } from '../components/TrackPlayerCard';
 
 import coverLaptop from '../assets/cases/code-block/cover-laptop.png';
 import v1Field from '../assets/cases/code-block/v1-field.png';
@@ -24,18 +26,14 @@ export function CodeBlockPage() {
       <section className="case-hero">
         <div className="case-hero-grid is-hero-reversed">
           <Reveal immediate delay={0.04}>
-            <div className="track-player-card">
-              <span className="track-player-num">Track 2.</span>
-              <h1 className="track-player-title">代码块节点</h1>
-              <p className="track-player-desc">
-                为无代码平台设计「代码块」功能——一个看似矛盾的需求。经过一些小插曲，最终发现了问题的本质，并交出了令人满意的方案。
-              </p>
-              <div className="track-player-controls" aria-hidden="true">
-                <span>⏮</span>
-                <span className="play-pause">⏸</span>
-                <span>⏭</span>
-              </div>
-            </div>
+            <TrackPlayerCard
+              trackNumber="Track 2."
+              title="代码块节点"
+              description="为无代码平台设计「代码块」功能——一个看似矛盾的需求。经过一些小插曲，最终发现了问题的本质，并交出了令人满意的方案。"
+              durationSec={180}
+              prevTo="/case/ai-agent"
+              nextTo="/case/mobile"
+            />
           </Reveal>
 
           <Reveal immediate delay={0.14} className="case-hero-media">
@@ -103,11 +101,19 @@ export function CodeBlockPage() {
               ，分步引导使用流程以降低使用门槛：
             </p>
             <ol className="chevron-steps">
-              <li>新建节点</li>
-              <li>编写代码</li>
-              <li>赋值测试</li>
-              <li>配置回填</li>
-              <li>配置完成</li>
+              {['新建节点', '编写代码', '赋值测试', '配置回填', '配置完成'].map(
+                (step, idx) => (
+                  <motion.li
+                    key={step}
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.3, delay: 0.08 + idx * 0.09 }}
+                  >
+                    {step}
+                  </motion.li>
+                )
+              )}
             </ol>
           </Reveal>
         </div>
@@ -215,13 +221,17 @@ export function CodeBlockPage() {
               </div>
             </div>
 
-            <ul className="insight-bullets">
-              <li>竞品在「写代码」这个场景均有适配优化，但是更聚焦线性场景</li>
-              <li>IDE 工具允许用户灵活地配置窗口，极大地满足了个性化</li>
-              <li>
-                意识到之前的问题：<strong>我用「无代码」思维设计了一个「有代码」功能</strong>
-              </li>
-            </ul>
+            <LineReveal
+              as="ul"
+              className="insight-bullets"
+              lines={[
+                '竞品在「写代码」这个场景均有适配优化，但是更聚焦线性场景',
+                'IDE 工具允许用户灵活地配置窗口，极大地满足了个性化',
+                <>
+                  意识到之前的问题：<strong>我用「无代码」思维设计了一个「有代码」功能</strong>
+                </>,
+              ]}
+            />
           </Reveal>
 
           <Reveal delay={0.14} className="surface-panel">
