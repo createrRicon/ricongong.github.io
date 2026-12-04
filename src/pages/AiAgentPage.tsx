@@ -1,4 +1,4 @@
-import { CaseLayout, SectionHeading, ZoomableImage, type TocItem } from '../components/CaseLayout';
+import { CaseLayout, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
 
 import coverLaptop from '../assets/cases/ai-agent/cover-laptop.png';
 import notion1 from '../assets/cases/ai-agent/notion-1.png';
@@ -9,23 +9,11 @@ import screenOnboarding from '../assets/cases/ai-agent/screen-onboarding.png';
 import screenControl from '../assets/cases/ai-agent/screen-control.png';
 import screenMultiagent from '../assets/cases/ai-agent/screen-multiagent.png';
 
-const TOC: TocItem[] = [
-  { id: 'overview', label: '项目背景与策略' },
-  { id: 'research', label: '竞品研究' },
-  { id: 'scenarios', label: '场景痛点分析' },
-  { id: 'goals', label: '确认设计目标' },
-  { id: 'onboarding', label: '降低门槛，快速上手' },
-  { id: 'control', label: '提供可控感受' },
-  { id: 'value', label: '能做实事，才有价值' },
-  { id: 'retro', label: '上线与复盘' },
-];
-
 export function AiAgentPage() {
   return (
     <CaseLayout
       trackLabel="Track 1"
       title="轻流 AI Agent"
-      toc={TOC}
       nextTrack={{
         label: 'Track 2',
         title: '代码块节点',
@@ -35,28 +23,29 @@ export function AiAgentPage() {
     >
       {/* Hero Cover */}
       <section className="case-hero">
-        <div className="case-hero-ribbon" aria-hidden="true" />
         <div className="case-hero-grid">
-          <div className="case-hero-media">
+          <Reveal immediate delay={0.04} className="case-hero-media">
             <ZoomableImage
               src={coverLaptop}
               alt="轻流 AI Agent 桌面端全局助手界面"
               className="hero-laptop-img"
             />
-          </div>
+          </Reveal>
 
-          <div className="track-player-card">
-            <span className="track-player-num">Track 1.</span>
-            <h1 className="track-player-title">轻流 AI Agent</h1>
-            <p className="track-player-desc">
-              为轻流无代码平台设计全局 AI 助手，聚焦场景化引导和用户可控感，让 AI 成为懂场景的助手。
-            </p>
-            <div className="track-player-controls" aria-hidden="true">
-              <span>⏮</span>
-              <span className="play-pause">⏸</span>
-              <span>⏭</span>
+          <Reveal immediate delay={0.14}>
+            <div className="track-player-card">
+              <span className="track-player-num">Track 1.</span>
+              <h1 className="track-player-title">轻流 AI Agent</h1>
+              <p className="track-player-desc">
+                为轻流无代码平台设计全局 AI 助手，聚焦场景化引导和用户可控感，让 AI 成为懂场景的助手。
+              </p>
+              <div className="track-player-controls" aria-hidden="true">
+                <span>⏮</span>
+                <span className="play-pause">⏸</span>
+                <span>⏭</span>
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -80,7 +69,7 @@ export function AiAgentPage() {
           }
         />
 
-        <div className="process-surface">
+        <Reveal delay={0.08} className="process-surface">
           <div className="process-flow" role="list" aria-label="设计流程">
             <div className="process-node" role="listitem">
               <span>AI 项目需求</span>
@@ -108,7 +97,7 @@ export function AiAgentPage() {
               <span>AI Agent<br />设计方案</span>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 02. Competitive Research */}
@@ -119,8 +108,7 @@ export function AiAgentPage() {
           subtitle="我选了两个竞品，看看别人怎么解决同样的问题。"
         />
 
-        {/* Notion AI */}
-        <div className="competitor-block">
+        <Reveal delay={0.06} className="competitor-block">
           <div className="competitor-header">
             <span className="competitor-badge badge-notion">N</span>
             <h3>Notion AI</h3>
@@ -152,10 +140,9 @@ export function AiAgentPage() {
               </ul>
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        {/* Airtable Omni */}
-        <div className="competitor-block">
+        <Reveal delay={0.08} className="competitor-block">
           <div className="competitor-header">
             <span className="competitor-badge badge-airtable">A</span>
             <h3>Airtable Omni</h3>
@@ -186,7 +173,7 @@ export function AiAgentPage() {
               </ul>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 03. Scenario Analysis */}
@@ -198,29 +185,35 @@ export function AiAgentPage() {
         />
 
         <div className="tri-stage-grid">
-          <article className="stage-card">
-            <span className="stage-phase">使用前</span>
-            <div className="stage-orb">不知道如何<br />开始使用</div>
-            <blockquote className="stage-quote">
-              —— 我想用 Agent 帮我搭个应用，但我该怎么描述我的要求？
-            </blockquote>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="stage-card">
+              <span className="stage-phase">使用前</span>
+              <div className="stage-orb">不知道如何<br />开始使用</div>
+              <blockquote className="stage-quote">
+                —— 我想用 Agent 帮我搭个应用，但我该怎么描述我的要求？
+              </blockquote>
+            </article>
+          </Reveal>
 
-          <article className="stage-card">
-            <span className="stage-phase">使用时</span>
-            <div className="stage-orb">不放心把任<br />务交给 AI</div>
-            <blockquote className="stage-quote">
-              —— Agent 说要帮我创建表单，但它会不会把我的数据搞乱？
-            </blockquote>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="stage-card">
+              <span className="stage-phase">使用时</span>
+              <div className="stage-orb">不放心把任<br />务交给 AI</div>
+              <blockquote className="stage-quote">
+                —— Agent 说要帮我创建表单，但它会不会把我的数据搞乱？
+              </blockquote>
+            </article>
+          </Reveal>
 
-          <article className="stage-card">
-            <span className="stage-phase">使用后</span>
-            <div className="stage-orb">感受不到 AI<br />的价值</div>
-            <blockquote className="stage-quote">
-              —— Agent 能回答问题，但我查帮助文档也行，为什么要用它？
-            </blockquote>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="stage-card">
+              <span className="stage-phase">使用后</span>
+              <div className="stage-orb">感受不到 AI<br />的价值</div>
+              <blockquote className="stage-quote">
+                —— Agent 能回答问题，但我查帮助文档也行，为什么要用它？
+              </blockquote>
+            </article>
+          </Reveal>
         </div>
       </section>
 
@@ -233,37 +226,43 @@ export function AiAgentPage() {
         />
 
         <div className="goals-grid">
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">✓</div>
-            <span className="goal-phase">使用前</span>
-            <h3>降低使用门槛</h3>
-            <ul>
-              <li>IP 形象结合动效设计，让用户有亲切感</li>
-              <li>自动读取场景信息，提供合理建议</li>
-              <li>常用提示词开箱即用，减少决策负担</li>
-            </ul>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">✓</div>
+              <span className="goal-phase">使用前</span>
+              <h3>降低使用门槛</h3>
+              <ul>
+                <li>IP 形象结合动效设计，让用户有亲切感</li>
+                <li>自动读取场景信息，提供合理建议</li>
+                <li>常用提示词开箱即用，减少决策负担</li>
+              </ul>
+            </article>
+          </Reveal>
 
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">☰</div>
-            <span className="goal-phase">使用时</span>
-            <h3>提供可控感受</h3>
-            <ul>
-              <li>回复内容结构化，让用户能看懂</li>
-              <li>重要决策，交给用户再次确认</li>
-              <li>会话随时可终止，随时可撤回</li>
-            </ul>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">☰</div>
+              <span className="goal-phase">使用时</span>
+              <h3>提供可控感受</h3>
+              <ul>
+                <li>回复内容结构化，让用户能看懂</li>
+                <li>重要决策，交给用户再次确认</li>
+                <li>会话随时可终止，随时可撤回</li>
+              </ul>
+            </article>
+          </Reveal>
 
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">◎</div>
-            <span className="goal-phase">使用后</span>
-            <h3>有价值的结果</h3>
-            <ul>
-              <li>聚焦复杂和困难的场景，解决痛点</li>
-              <li>输出结果可预览、可交互，直接能用</li>
-            </ul>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">◎</div>
+              <span className="goal-phase">使用后</span>
+              <h3>有价值的结果</h3>
+              <ul>
+                <li>聚焦复杂和困难的场景，解决痛点</li>
+                <li>输出结果可预览、可交互，直接能用</li>
+              </ul>
+            </article>
+          </Reveal>
         </div>
       </section>
 
@@ -276,14 +275,14 @@ export function AiAgentPage() {
         />
 
         <div className="feature-split">
-          <div className="feature-media">
+          <Reveal delay={0.05} className="feature-media">
             <ZoomableImage
               src={screenOnboarding}
               alt="轻流 AI Agent 情感化形象与场景化推荐界面"
               className="feature-img"
             />
-          </div>
-          <div className="feature-points">
+          </Reveal>
+          <Reveal delay={0.14} className="feature-points">
             <article className="accent-point">
               <h3>情感化设计</h3>
               <p>
@@ -302,7 +301,7 @@ export function AiAgentPage() {
                 分类引导，用 Tab 区分「推荐 / 提问 / 创建 / 数据」四类场景。让用户快速定位需求，减少选择焦虑。
               </p>
             </article>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -315,7 +314,7 @@ export function AiAgentPage() {
         />
 
         <div className="feature-split is-reversed">
-          <div className="feature-points">
+          <Reveal delay={0.05} className="feature-points">
             <article className="accent-point">
               <h3>回复太长看不懂？</h3>
               <p>
@@ -334,14 +333,14 @@ export function AiAgentPage() {
                 随时可终止，输入内容保留。继续或者停止，始终让用户掌控会话节奏。
               </p>
             </article>
-          </div>
-          <div className="feature-media">
+          </Reveal>
+          <Reveal delay={0.14} className="feature-media">
             <ZoomableImage
               src={screenControl}
               alt="轻流 AI Agent 结构化输出、采纳确认与随时停止交互"
               className="feature-img"
             />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -354,7 +353,7 @@ export function AiAgentPage() {
         />
 
         <div className="feature-split is-reversed">
-          <div className="feature-points">
+          <Reveal delay={0.05} className="feature-points">
             <article className="accent-point">
               <h3>聚焦适配场景</h3>
               <p>将高频场景与 AI 能力匹配，分析用户痛点。</p>
@@ -399,15 +398,15 @@ export function AiAgentPage() {
                 多角色协作，进程透明。将复杂任务拆分给不同 Agent 执行，每一步都以卡片形式呈现结果。用户不需要等到最后才知道发生了什么——过程可见，进度可控。
               </p>
             </article>
-          </div>
+          </Reveal>
 
-          <div className="feature-media">
+          <Reveal delay={0.14} className="feature-media">
             <ZoomableImage
               src={screenMultiagent}
               alt="多 Agent 协作拆解搭建应用与自定义页面任务"
               className="feature-img"
             />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -420,50 +419,56 @@ export function AiAgentPage() {
         />
 
         <div className="retro-grid">
-          <article className="retro-card">
-            <h3>
-              AI 时代，
-              <br />
-              设计师不要审错题
-            </h3>
-            <p>
-              做之前，我认为 AI 产品的核心问题是——「AI 能做什么」，做完后发现，核心问题其实是——「用户愿意让 AI 做什么」，依旧要以用户体验为中心进行设计。
-            </p>
-            <p className="retro-highlight">B 端用户要的不是强大，是可控。</p>
-            <p>
-              最终方案里，几乎每个环节都在回答同一个问题，怎么让用户觉得：「这个东西我 hold 得住」。
-            </p>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="retro-card">
+              <h3>
+                AI 时代，
+                <br />
+                设计师不要审错题
+              </h3>
+              <p>
+                做之前，我认为 AI 产品的核心问题是——「AI 能做什么」，做完后发现，核心问题其实是——「用户愿意让 AI 做什么」，依旧要以用户体验为中心进行设计。
+              </p>
+              <p className="retro-highlight">B 端用户要的不是强大，是可控。</p>
+              <p>
+                最终方案里，几乎每个环节都在回答同一个问题，怎么让用户觉得：「这个东西我 hold 得住」。
+              </p>
+            </article>
+          </Reveal>
 
-          <article className="retro-card">
-            <h3>
-              当我们讨论竞品时，
-              <br />
-              我们在讨论什么
-            </h3>
-            <p>以前看竞品是：「它是怎么设计的」</p>
-            <p>
-              这次我逼着自己去想：「它为什么要这么设计」——受了什么限制，又做了什么取舍。
-            </p>
-            <p>这样去思考，比抄一个交互方案有用得多。</p>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="retro-card">
+              <h3>
+                当我们讨论竞品时，
+                <br />
+                我们在讨论什么
+              </h3>
+              <p>以前看竞品是：「它是怎么设计的」</p>
+              <p>
+                这次我逼着自己去想：「它为什么要这么设计」——受了什么限制，又做了什么取舍。
+              </p>
+              <p>这样去思考，比抄一个交互方案有用得多。</p>
+            </article>
+          </Reveal>
 
-          <article className="retro-card">
-            <h3>
-              要是能重来，
-              <br />
-              我要……
-            </h3>
-            <p>
-              我会在设计过程中和前端核对落地成本，这次有几个交互方案到后期才发现实现成本过高 pass，如果第一周就拉研发一起看原型，能省掉很多返工。
-            </p>
-            <p>
-              后续迭代中我想探索「Agent 主动推荐」——比如用户在数据门户页停留太久时，Agent 主动问：「需要我帮你分析这组数据吗？」。
-            </p>
-            <p>
-              我们已经做到了预判用户需求，下一步可以更主动，比如用户还没开口，Agent 就先问：需要我帮忙吗？
-            </p>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="retro-card">
+              <h3>
+                要是能重来，
+                <br />
+                我要……
+              </h3>
+              <p>
+                我会在设计过程中和前端核对落地成本，这次有几个交互方案到后期才发现实现成本过高 pass，如果第一周就拉研发一起看原型，能省掉很多返工。
+              </p>
+              <p>
+                后续迭代中我想探索「Agent 主动推荐」——比如用户在数据门户页停留太久时，Agent 主动问：「需要我帮你分析这组数据吗？」。
+              </p>
+              <p>
+                我们已经做到了预判用户需求，下一步可以更主动，比如用户还没开口，Agent 就先问：需要我帮忙吗？
+              </p>
+            </article>
+          </Reveal>
         </div>
       </section>
     </CaseLayout>

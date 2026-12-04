@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CaseLayout } from '../components/CaseLayout';
+import { CaseLayout, Reveal } from '../components/CaseLayout';
 import portraitImg from '../assets/resume/portrait.png';
 
 const SKILLS = [
@@ -41,11 +41,8 @@ export function ResumePage() {
       }}
     >
       <section className="resume-hero">
-        <div className="resume-ribbon" aria-hidden="true" />
-
         <div className="resume-grid">
-          {/* Left Polaroid Visual */}
-          <div className="resume-visual">
+          <Reveal immediate delay={0.04} className="resume-visual">
             <span className="resume-handwriting">About ME</span>
             <div className="polaroid-frame">
               <div className="polaroid-photo-wrap">
@@ -60,23 +57,24 @@ export function ResumePage() {
                 UI/UX DESIGNER
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Right Bio Content */}
           <div className="resume-content">
-            <header className="resume-intro">
-              <h1 className="resume-heading">
-                <span className="resume-hi">HI!</span>
-                <span className="resume-iam">我是</span>
-                <span className="resume-name">龚力康</span>
-              </h1>
-              <p className="resume-tagline">
-                我有 <strong>2.5 年的 B 端产品设计</strong>经验，是一名
-                <strong>充满好奇心、富有同理心</strong>的设计师。
-              </p>
-            </header>
+            <Reveal immediate delay={0.1}>
+              <header className="resume-intro">
+                <h1 className="resume-heading">
+                  <span className="resume-hi">HI!</span>
+                  <span className="resume-iam">我是</span>
+                  <span className="resume-name">龚力康</span>
+                </h1>
+                <p className="resume-tagline">
+                  我有 <strong>2.5 年的 B 端产品设计</strong>经验，是一名
+                  <strong>充满好奇心、富有同理心</strong>的设计师。
+                </p>
+              </header>
+            </Reveal>
 
-            <div className="resume-block">
+            <Reveal immediate delay={0.18} className="resume-block">
               <h2 className="resume-section-label">工作经历</h2>
               <div className="resume-timeline">
                 <article className="timeline-item">
@@ -105,9 +103,9 @@ export function ResumePage() {
                   </div>
                 </article>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="resume-block">
+            <Reveal delay={0.08} className="resume-block">
               <h2 className="resume-section-label">教育背景</h2>
               <div className="resume-timeline">
                 <article className="timeline-item">
@@ -118,9 +116,9 @@ export function ResumePage() {
                   </div>
                 </article>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="resume-block">
+            <Reveal delay={0.12} className="resume-block">
               <h2 className="resume-section-label">掌握技能</h2>
               <div className="skills-row">
                 {SKILLS.map((skill) => (
@@ -132,28 +130,29 @@ export function ResumePage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
 
-        {/* Bottom Blue Contact Pill */}
-        <div className="resume-contact-bar" aria-label="联系方式">
-          {CONTACTS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="contact-btn"
-              onClick={() => handleCopy(item.id, item.value)}
-              title={`点击复制${item.label}`}
-            >
-              <span className="contact-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              <span className="contact-value">{item.value}</span>
-              {copiedId === item.id && <span className="contact-copied">已复制</span>}
-            </button>
-          ))}
-        </div>
+        <Reveal delay={0.14}>
+          <div className="resume-contact-bar" aria-label="联系方式">
+            {CONTACTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="contact-btn"
+                onClick={() => handleCopy(item.id, item.value)}
+                title={`点击复制${item.label}`}
+              >
+                <span className="contact-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+                <span className="contact-value">{item.value}</span>
+                {copiedId === item.id && <span className="contact-copied">已复制</span>}
+              </button>
+            ))}
+          </div>
+        </Reveal>
       </section>
     </CaseLayout>
   );

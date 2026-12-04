@@ -1,4 +1,4 @@
-import { CaseLayout, SectionHeading, ZoomableImage, type TocItem } from '../components/CaseLayout';
+import { CaseLayout, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
 
 import coverLaptop from '../assets/cases/code-block/cover-laptop.png';
 import v1Field from '../assets/cases/code-block/v1-field.png';
@@ -8,23 +8,11 @@ import v2Write from '../assets/cases/code-block/v2-write.png';
 import v2Debug from '../assets/cases/code-block/v2-debug.png';
 import v2Maintain from '../assets/cases/code-block/v2-maintain.png';
 
-const TOC: TocItem[] = [
-  { id: 'bg-strategy', label: '需求背景与 1.0 策略' },
-  { id: 'v1-design', label: '设计方案 1.0 版' },
-  { id: 'challenge', label: '评审遇到挑战' },
-  { id: 'rediscover', label: '发现被忽略的问题' },
-  { id: 'pivot', label: '转变思路，重新开始' },
-  { id: 'v2-design', label: '设计方案 2.0 版' },
-  { id: 'validation', label: '真实用户调研验证' },
-  { id: 'retro', label: '设计复盘' },
-];
-
 export function CodeBlockPage() {
   return (
     <CaseLayout
       trackLabel="Track 2"
       title="代码块节点"
-      toc={TOC}
       nextTrack={{
         label: 'Track 3',
         title: '移动端体验优化',
@@ -35,26 +23,28 @@ export function CodeBlockPage() {
       {/* Hero Cover */}
       <section className="case-hero">
         <div className="case-hero-grid is-hero-reversed">
-          <div className="track-player-card">
-            <span className="track-player-num">Track 2.</span>
-            <h1 className="track-player-title">代码块节点</h1>
-            <p className="track-player-desc">
-              为无代码平台设计「代码块」功能——一个看似矛盾的需求。经过一些小插曲，最终发现了问题的本质，并交出了令人满意的方案。
-            </p>
-            <div className="track-player-controls" aria-hidden="true">
-              <span>⏮</span>
-              <span className="play-pause">⏸</span>
-              <span>⏭</span>
+          <Reveal immediate delay={0.04}>
+            <div className="track-player-card">
+              <span className="track-player-num">Track 2.</span>
+              <h1 className="track-player-title">代码块节点</h1>
+              <p className="track-player-desc">
+                为无代码平台设计「代码块」功能——一个看似矛盾的需求。经过一些小插曲，最终发现了问题的本质，并交出了令人满意的方案。
+              </p>
+              <div className="track-player-controls" aria-hidden="true">
+                <span>⏮</span>
+                <span className="play-pause">⏸</span>
+                <span>⏭</span>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="case-hero-media">
+          <Reveal immediate delay={0.14} className="case-hero-media">
             <ZoomableImage
               src={coverLaptop}
               alt="轻流代码块节点 2.0 桌面端配置抽屉"
               className="hero-laptop-img"
             />
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -67,7 +57,7 @@ export function CodeBlockPage() {
         />
 
         <div className="two-col-surface">
-          <div className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="panel-title-row">
               <h3>需求背景</h3>
             </div>
@@ -86,9 +76,9 @@ export function CodeBlockPage() {
               <strong>代码块节点</strong>
               <p>为满足更多长尾需求场景，补足「无代码」的能力边界。</p>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="panel-title-row">
               <h3>设计策略</h3>
               <span className="version-badge">1.0 版</span>
@@ -119,7 +109,7 @@ export function CodeBlockPage() {
               <li>配置回填</li>
               <li>配置完成</li>
             </ol>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -132,7 +122,7 @@ export function CodeBlockPage() {
         />
 
         <div className="competitor-grid">
-          <article className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="accent-point">
               <h3>代码块字段 · 线上表现</h3>
               <p>在弹窗中按步骤完成代码块每一项的配置。</p>
@@ -142,9 +132,9 @@ export function CodeBlockPage() {
               alt="线上代码块字段分步弹窗交互"
               className="feature-img"
             />
-          </article>
+          </Reveal>
 
-          <article className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="accent-point">
               <h3>代码块节点 · 1.0 设计方案</h3>
               <p>复用代码块字段交互，将代码编写、测试运行、回调更新使用分步引导整合。</p>
@@ -154,7 +144,7 @@ export function CodeBlockPage() {
               alt="代码块节点 1.0 抽屉分步引导方案"
               className="feature-img"
             />
-          </article>
+          </Reveal>
         </div>
       </section>
 
@@ -166,7 +156,7 @@ export function CodeBlockPage() {
           subtitle="设计评审中，遇到了来自前端主管的直接反驳……"
         />
 
-        <div className="objection-card">
+        <Reveal delay={0.06} className="objection-card">
           <ZoomableImage
             src={objectionImg}
             alt="设计评审中前端主管提出异议的插画场景"
@@ -188,7 +178,7 @@ export function CodeBlockPage() {
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 04. Rediscovering the Problem */}
@@ -200,7 +190,7 @@ export function CodeBlockPage() {
         />
 
         <div className="two-col-surface">
-          <div className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="accent-point">
               <h3>写代码用户的真实需求</h3>
               <p>—— 对比竞品代码块功能和专业 IDE 产品</p>
@@ -232,9 +222,9 @@ export function CodeBlockPage() {
                 意识到之前的问题：<strong>我用「无代码」思维设计了一个「有代码」功能</strong>
               </li>
             </ul>
-          </div>
+          </Reveal>
 
-          <div className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="accent-point">
               <h3>两个代码块功能的本质区别</h3>
               <p>—— 对比「场景 - 用户 - 目标」</p>
@@ -276,7 +266,7 @@ export function CodeBlockPage() {
                 <strong>让高阶用户方便使用，而不是让普通用户快速上手</strong>
               </li>
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -289,7 +279,7 @@ export function CodeBlockPage() {
         />
 
         <div className="two-col-surface">
-          <div className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="accent-point">
               <h3>新的用户流程</h3>
               <p>
@@ -311,9 +301,9 @@ export function CodeBlockPage() {
               </div>
               <span className="flow-cap">配置完成</span>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="accent-point">
               <h3>新的设计策略</h3>
             </div>
@@ -335,7 +325,7 @@ export function CodeBlockPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -348,7 +338,7 @@ export function CodeBlockPage() {
         />
 
         <div className="scenario-stack">
-          <article className="scenario-showcase">
+          <Reveal delay={0.05} className="scenario-showcase">
             <div className="accent-point">
               <h3>场景一 · 写代码</h3>
               <p>
@@ -360,9 +350,9 @@ export function CodeBlockPage() {
               alt="2.0 方案场景一：收起侧边栏获得沉浸式写代码空间"
               className="feature-img"
             />
-          </article>
+          </Reveal>
 
-          <article className="scenario-showcase">
+          <Reveal delay={0.05} className="scenario-showcase">
             <div className="accent-point">
               <h3>场景二 · 改代码</h3>
               <p>
@@ -374,9 +364,9 @@ export function CodeBlockPage() {
               alt="2.0 方案场景二：展开右侧测试结果边写边改"
               className="feature-img"
             />
-          </article>
+          </Reveal>
 
-          <article className="scenario-showcase">
+          <Reveal delay={0.05} className="scenario-showcase">
             <div className="accent-point">
               <h3>场景三 · 维护管理</h3>
               <p>
@@ -388,7 +378,7 @@ export function CodeBlockPage() {
               alt="2.0 方案场景三：收起代码编辑区专注维护回调更新与回填规则"
               className="feature-img"
             />
-          </article>
+          </Reveal>
         </div>
       </section>
 
@@ -401,43 +391,51 @@ export function CodeBlockPage() {
         />
 
         <div className="retro-grid">
-          <article className="validation-card">
-            <div className="validation-org">大零号湾 GRAND NEOBAY</div>
-            <h3>张老师</h3>
-            <p className="validation-role">负责搭业务流程和应用，也会自己写点代码。</p>
-            <blockquote>
-              「我更喜欢方案二，之前要对照测试结果改代码，让我来回点切页面，操作很不人性化。」
-            </blockquote>
-            <div className="validation-verdict is-v2">最终选择：方案二</div>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="validation-card">
+              <div className="validation-org">大零号湾 GRAND NEOBAY</div>
+              <h3>张老师</h3>
+              <p className="validation-role">负责搭业务流程和应用，也会自己写点代码。</p>
+              <blockquote>
+                「我更喜欢方案二，之前要对照测试结果改代码，让我来回点切页面，操作很不人性化。」
+              </blockquote>
+              <div className="validation-verdict is-v2">最终选择：方案二</div>
+            </article>
+          </Reveal>
 
-          <article className="validation-card">
-            <div className="validation-org">企业客户 B</div>
-            <h3>W 经理</h3>
-            <p className="validation-role">主管业务，几乎不懂代码。</p>
-            <blockquote>
-              「方案二的页面看着很舒服，用起来感觉也比较灵活，但我可能还是习惯原来的操作方式（笑）。」
-            </blockquote>
-            <div className="validation-verdict">最终选择：方案一</div>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="validation-card">
+              <div className="validation-org">企业客户 B</div>
+              <h3>W 经理</h3>
+              <p className="validation-role">主管业务，几乎不懂代码。</p>
+              <blockquote>
+                「方案二的页面看着很舒服，用起来感觉也比较灵活，但我可能还是习惯原来的操作方式（笑）。」
+              </blockquote>
+              <div className="validation-verdict">最终选择：方案一</div>
+            </article>
+          </Reveal>
 
-          <article className="validation-card">
-            <div className="validation-org">企业客户 C</div>
-            <h3>S 总</h3>
-            <p className="validation-role">以前写过代码，现主要管理业务。</p>
-            <blockquote>
-              「早该改成这样，那么小的地方怎么写代码？另外，我喜欢这个测试结果可以收起的设计！」
-            </blockquote>
-            <div className="validation-verdict is-v2">最终选择：方案二</div>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="validation-card">
+              <div className="validation-org">企业客户 C</div>
+              <h3>S 总</h3>
+              <p className="validation-role">以前写过代码，现主要管理业务。</p>
+              <blockquote>
+                「早该改成这样，那么小的地方怎么写代码？另外，我喜欢这个测试结果可以收起的设计！」
+              </blockquote>
+              <div className="validation-verdict is-v2">最终选择：方案二</div>
+            </article>
+          </Reveal>
         </div>
 
-        <div className="validation-takeaway">
-          <strong>两位有代码经验的用户都选择了方案二，验证了「编码优先」的设计方向。</strong>
-          <span>
-            而不懂代码的 W 经理选择方案一，说明「配置分离」的策略也需要保留——两种用户都需要被照顾到。
-          </span>
-        </div>
+        <Reveal delay={0.1}>
+          <div className="validation-takeaway">
+            <strong>两位有代码经验的用户都选择了方案二，验证了「编码优先」的设计方向。</strong>
+            <span>
+              而不懂代码的 W 经理选择方案一，说明「配置分离」的策略也需要保留——两种用户都需要被照顾到。
+            </span>
+          </div>
+        </Reveal>
       </section>
 
       {/* 08. Retro */}
@@ -449,33 +447,39 @@ export function CodeBlockPage() {
         />
 
         <div className="retro-grid">
-          <article className="retro-card">
-            <h3>先理解用户，再考虑实现</h3>
-            <p>
-              一开始为了快速上线节约研发成本，我和产品经理讨论一致决定，复用线上的「代码块字段」交互。
-            </p>
-            <p>
-              结果直到交付节点，才发现忽视了真正的用户场景，被先入为主的观点蒙蔽。
-            </p>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="retro-card">
+              <h3>先理解用户，再考虑实现</h3>
+              <p>
+                一开始为了快速上线节约研发成本，我和产品经理讨论一致决定，复用线上的「代码块字段」交互。
+              </p>
+              <p>
+                结果直到交付节点，才发现忽视了真正的用户场景，被先入为主的观点蒙蔽。
+              </p>
+            </article>
+          </Reveal>
 
-          <article className="retro-card">
-            <h3>不要把问题都留到评审</h3>
-            <p>
-              如果在评审前，先找前端同事交流一下方案，很多问题可以提前暴露，不至于在正式评审时被当面打回。
-            </p>
-            <p>写代码这类专业性很强的问题，最忌讳闭门造车。</p>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="retro-card">
+              <h3>不要把问题都留到评审</h3>
+              <p>
+                如果在评审前，先找前端同事交流一下方案，很多问题可以提前暴露，不至于在正式评审时被当面打回。
+              </p>
+              <p>写代码这类专业性很强的问题，最忌讳闭门造车。</p>
+            </article>
+          </Reveal>
 
-          <article className="retro-card">
-            <h3>走出假设，走进场景</h3>
-            <p>
-              以后我会在动手设计之前，先想清楚这个功能的目标用户，尽可能地去摸清他们的习惯和需求，从他们的角度看待需求。
-            </p>
-            <p>
-              最好能亲自去调研，去访谈，去测试，而不是凭自己的假设去设计一个我不熟悉的场景。
-            </p>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="retro-card">
+              <h3>走出假设，走进场景</h3>
+              <p>
+                以后我会在动手设计之前，先想清楚这个功能的目标用户，尽可能地去摸清他们的习惯和需求，从他们的角度看待需求。
+              </p>
+              <p>
+                最好能亲自去调研，去访谈，去测试，而不是凭自己的假设去设计一个我不熟悉的场景。
+              </p>
+            </article>
+          </Reveal>
         </div>
       </section>
     </CaseLayout>

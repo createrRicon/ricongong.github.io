@@ -1,4 +1,4 @@
-import { CaseLayout, SectionHeading, ZoomableImage, type TocItem } from '../components/CaseLayout';
+import { CaseLayout, Reveal, SectionHeading, ZoomableImage } from '../components/CaseLayout';
 
 import coverPhones from '../assets/cases/mobile/cover-phones.png';
 import auditT0 from '../assets/cases/mobile/audit-t0.png';
@@ -9,22 +9,11 @@ import paradigmBefore from '../assets/cases/mobile/paradigm-before.png';
 import cardList from '../assets/cases/mobile/card-list.png';
 import cardConfig from '../assets/cases/mobile/card-config.png';
 
-const TOC: TocItem[] = [
-  { id: 'bg-challenge', label: '需求背景与挑战' },
-  { id: 'priority', label: '按优先级分配任务' },
-  { id: 'focus', label: '资源有限，先做哪个' },
-  { id: 'paradigm', label: '定义移动端视图范式' },
-  { id: 'tradeoff', label: '拆解策略：卡片样式' },
-  { id: 'solution', label: '换种方式，也是卡片' },
-  { id: 'results', label: '项目结果与复盘' },
-];
-
 export function MobilePage() {
   return (
     <CaseLayout
       trackLabel="Track 3"
       title="移动端体验优化"
-      toc={TOC}
       nextTrack={{
         label: 'Profile',
         title: '个人介绍 · Résumé',
@@ -35,26 +24,28 @@ export function MobilePage() {
       {/* Hero Cover */}
       <section className="case-hero">
         <div className="case-hero-grid">
-          <div className="case-hero-media">
+          <Reveal immediate delay={0.04} className="case-hero-media">
             <ZoomableImage
               src={coverPhones}
               alt="轻流移动端表格视图与卡片样式界面展示"
               className="hero-phones-img"
             />
-          </div>
+          </Reveal>
 
-          <div className="track-player-card">
-            <span className="track-player-num">Track 3.</span>
-            <h1 className="track-player-title">移动端体验优化</h1>
-            <p className="track-player-desc">
-              移动端积累多年设计债务，功能堆砌、场景缺失。我选择「表格视图」作为切入点，用「卡片样式」替代「卡片视图」，以最小成本解决了 80% 的体验问题。
-            </p>
-            <div className="track-player-controls" aria-hidden="true">
-              <span>⏮</span>
-              <span className="play-pause">⏸</span>
-              <span>⏭</span>
+          <Reveal immediate delay={0.14}>
+            <div className="track-player-card">
+              <span className="track-player-num">Track 3.</span>
+              <h1 className="track-player-title">移动端体验优化</h1>
+              <p className="track-player-desc">
+                移动端积累多年设计债务，功能堆砌、场景缺失。我选择「表格视图」作为切入点，用「卡片样式」替代「卡片视图」，以最小成本解决了 80% 的体验问题。
+              </p>
+              <div className="track-player-controls" aria-hidden="true">
+                <span>⏮</span>
+                <span className="play-pause">⏸</span>
+                <span>⏭</span>
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -67,7 +58,7 @@ export function MobilePage() {
         />
 
         <div className="two-col-surface">
-          <div className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="panel-title-row">
               <h3>需求背景</h3>
             </div>
@@ -90,9 +81,9 @@ export function MobilePage() {
               <strong>移动端体验优化</strong>
               <p>Q3/Q4 后端重构，有空余前端资源，我作为设计师发起了该体验优化项目。</p>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="panel-title-row">
               <h3>设计挑战</h3>
             </div>
@@ -132,7 +123,7 @@ export function MobilePage() {
             <p className="panel-note">
               移动端的设计应该<strong>聚焦普通用户的使用场景，追求功能的易用好用而非只聚焦在功能的完整性</strong>。
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -145,7 +136,7 @@ export function MobilePage() {
         />
 
         <div className="retro-grid">
-          <article className="surface-panel">
+          <Reveal delay={0.04} className="surface-panel">
             <div className="tier-header">
               <span className="tier-tag">T0</span>
               <h3>功能补齐</h3>
@@ -159,9 +150,9 @@ export function MobilePage() {
               className="audit-img"
               caption="整理移动端页面 50+ / 需求工单 100+"
             />
-          </article>
+          </Reveal>
 
-          <article className="surface-panel">
+          <Reveal delay={0.12} className="surface-panel">
             <div className="tier-header">
               <span className="tier-tag">T1</span>
               <h3>架构整合</h3>
@@ -175,9 +166,9 @@ export function MobilePage() {
               className="audit-img"
               caption="移动端首页流程优化方案"
             />
-          </article>
+          </Reveal>
 
-          <article className="surface-panel">
+          <Reveal delay={0.2} className="surface-panel">
             <div className="tier-header">
               <span className="tier-tag">T2</span>
               <h3>组件库搭建</h3>
@@ -191,7 +182,7 @@ export function MobilePage() {
               className="audit-img"
               caption="移动端组件库（未推进研发）"
             />
-          </article>
+          </Reveal>
         </div>
       </section>
 
@@ -204,39 +195,47 @@ export function MobilePage() {
         />
 
         <div className="goals-grid">
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">▮</div>
-            <h3>需求工单</h3>
-            <p className="goal-body">
-              整理所有包含「移动端」关键词的工单，统计发现最频繁的需求分别是：
-            </p>
-            <ol className="goal-ol">
-              <li><strong>「表格视图」</strong>——出现 12 次</li>
-              <li>「自定义按钮」——出现 8 次</li>
-              <li>「门户适配」——出现 7 次</li>
-            </ol>
-          </article>
+          <Reveal delay={0.04}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">▮</div>
+              <h3>需求工单</h3>
+              <p className="goal-body">
+                整理所有包含「移动端」关键词的工单，统计发现最频繁的需求分别是：
+              </p>
+              <ol className="goal-ol">
+                <li><strong>「表格视图」</strong>——出现 12 次</li>
+                <li>「自定义按钮」——出现 8 次</li>
+                <li>「门户适配」——出现 7 次</li>
+              </ol>
+            </article>
+          </Reveal>
 
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">▤</div>
-            <h3>调研同事</h3>
-            <p className="goal-body">
-              约谈了几位客户成功的同事，了解到在移动端这个板块，<strong>客户最关注「数据查看和处理」</strong>，但是「表格视图」缺失，「报表」只能看但不支持处理数据，导致这块功能经常被客户吐槽。
-            </p>
-          </article>
+          <Reveal delay={0.12}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">▤</div>
+              <h3>调研同事</h3>
+              <p className="goal-body">
+                约谈了几位客户成功的同事，了解到在移动端这个板块，<strong>客户最关注「数据查看和处理」</strong>，但是「表格视图」缺失，「报表」只能看但不支持处理数据，导致这块功能经常被客户吐槽。
+              </p>
+            </article>
+          </Reveal>
 
-          <article className="goal-card">
-            <div className="goal-icon" aria-hidden="true">✓</div>
-            <h3>页面走查</h3>
-            <p className="goal-body">
-              我们进行了页面走查，移动端的表格样式仅有「数据管理」和「报表」两个场景会出现——意味着对这两个功能<strong>无权限的普通用户是看不到任何数据的，甚至是用户自己刚提交的数据</strong>。
-            </p>
-          </article>
+          <Reveal delay={0.2}>
+            <article className="goal-card">
+              <div className="goal-icon" aria-hidden="true">✓</div>
+              <h3>页面走查</h3>
+              <p className="goal-body">
+                我们进行了页面走查，移动端的表格样式仅有「数据管理」和「报表」两个场景会出现——意味着对这两个功能<strong>无权限的普通用户是看不到任何数据的，甚至是用户自己刚提交的数据</strong>。
+              </p>
+            </article>
+          </Reveal>
         </div>
 
-        <div className="validation-takeaway">
-          <strong>综合上述维度，我选择优先推进「表格视图」功能。</strong>
-        </div>
+        <Reveal delay={0.1}>
+          <div className="validation-takeaway">
+            <strong>综合上述维度，我选择优先推进「表格视图」功能。</strong>
+          </div>
+        </Reveal>
       </section>
 
       {/* 04. Defining Mobile View Paradigm */}
@@ -248,7 +247,7 @@ export function MobilePage() {
         />
 
         <div className="feature-split is-reversed">
-          <div className="feature-points">
+          <Reveal delay={0.05} className="feature-points">
             <article className="accent-point">
               <h3>三层页面范式</h3>
               <p>
@@ -279,9 +278,9 @@ export function MobilePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="phone-compare-grid">
+          <Reveal delay={0.14} className="phone-compare-grid">
             <div className="phone-compare-item">
               <span className="phone-tag is-after">After · 新视图范式</span>
               <ZoomableImage
@@ -298,7 +297,7 @@ export function MobilePage() {
                 className="phone-screen-img is-muted"
               />
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -311,7 +310,7 @@ export function MobilePage() {
         />
 
         <div className="two-col-surface">
-          <article className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="accent-point">
               <h3>表格视图“水土不服”</h3>
               <p>
@@ -337,9 +336,9 @@ export function MobilePage() {
             <p className="panel-note">
               移动端用户大多是企业一线员工，其中不乏对手机使用不熟练的年长者，因此我想将「卡片视图」同步推进，保证使用体验和操作效率。
             </p>
-          </article>
+          </Reveal>
 
-          <article className="surface-panel">
+          <Reveal delay={0.14} className="surface-panel">
             <div className="accent-point">
               <h3>资源不够，还有办法</h3>
               <p>
@@ -364,7 +363,7 @@ export function MobilePage() {
             <p className="panel-note">
               <strong>在和产品及前端沟通后，决定先在现有基础上实现「卡片样式」</strong>，能够让用户先使用上卡片，而不增加额外后端成本。
             </p>
-          </article>
+          </Reveal>
         </div>
       </section>
 
@@ -377,7 +376,7 @@ export function MobilePage() {
         />
 
         <div className="feature-split is-reversed">
-          <div className="feature-points">
+          <Reveal delay={0.05} className="feature-points">
             <article className="accent-point">
               <h3>新增「布局配置」</h3>
               <p>
@@ -394,9 +393,9 @@ export function MobilePage() {
                 先以低成本上线当前卡片展示功能，等待相关需求工单或者用户反馈，收集后再推进移动端完整视图的补全。
               </p>
             </article>
-          </div>
+          </Reveal>
 
-          <div className="phone-compare-grid">
+          <Reveal delay={0.14} className="phone-compare-grid">
             <div className="phone-compare-item">
               <span className="phone-tag is-after">卡片样式展示</span>
               <ZoomableImage
@@ -413,7 +412,7 @@ export function MobilePage() {
                 className="phone-screen-img"
               />
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -422,7 +421,7 @@ export function MobilePage() {
         <SectionHeading id="results" title="项目结果与复盘" />
 
         <div className="two-col-surface">
-          <div className="surface-panel">
+          <Reveal delay={0.05} className="surface-panel">
             <div className="accent-point">
               <h3>解决问题，收获好评</h3>
             </div>
@@ -444,20 +443,22 @@ export function MobilePage() {
                 <p>上线两个月后，用户数据显示约有 30% 的用户选择常驻卡片样式。</p>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="retro-card">
-            <h3>设计师也能四两拨千斤</h3>
-            <p>
-              表格视图的「卡片展示」功能，<strong>用最小成本解决了 80% 的体验问题</strong>，比追求一个完美的方案更具效率。
-            </p>
-            <p>
-              作为设计师，同样能够从体验角度提出解决方案，对我来说，这也是一次对用户体验的坚守。
-            </p>
-            <p className="retro-highlight">
-              对于经常被忽视的 B 端普通用户，这次更新一定也对他们非常重要。
-            </p>
-          </div>
+          <Reveal delay={0.14}>
+            <div className="retro-card">
+              <h3>设计师也能四两拨千斤</h3>
+              <p>
+                表格视图的「卡片展示」功能，<strong>用最小成本解决了 80% 的体验问题</strong>，比追求一个完美的方案更具效率。
+              </p>
+              <p>
+                作为设计师，同样能够从体验角度提出解决方案，对我来说，这也是一次对用户体验的坚守。
+              </p>
+              <p className="retro-highlight">
+                对于经常被忽视的 B 端普通用户，这次更新一定也对他们非常重要。
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
     </CaseLayout>
