@@ -36,7 +36,7 @@ export const PORTFOLIO_CARDS: Record<CardId, PortfolioCard> = {
     id: 'mobile',
     title: 'Mobile',
     description: 'Improve the mobile app user experience.',
-    href: 'https://smiling-panther-54a.notion.site/3237a09565d180bc830cf89d164c1d20?source=copy_link',
+    to: '/case/mobile',
     background: 'linear-gradient(90deg, rgb(38, 139, 251) 0%, rgb(51, 225, 174) 87.22%)',
     mobileBackground: 'linear-gradient(90deg, rgb(250, 111, 50) 0%, rgb(251, 147, 55) 76.93%)',
   },
@@ -45,7 +45,7 @@ export const PORTFOLIO_CARDS: Record<CardId, PortfolioCard> = {
     title: 'Code Block',
     description:
       'Designed the code block node to bring coding capabilities into a no-code workflow engine.',
-    href: 'https://smiling-panther-54a.notion.site/3237a09565d1800fa75dea6f7e060084?source=copy_link',
+    to: '/case/code-block',
     background: 'linear-gradient(90deg, rgb(250, 111, 50) 0%, rgb(251, 147, 55) 76.93%)',
     mobileBackground: 'linear-gradient(90deg, rgb(38, 139, 251) 0%, rgb(51, 225, 174) 87.22%)',
   },

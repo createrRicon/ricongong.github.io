@@ -30,7 +30,7 @@ export function AiAgentPage() {
         label: 'Track 2',
         title: '代码块节点',
         subtitle: '将代码扩展能力引入无代码流程引擎',
-        href: 'https://smiling-panther-54a.notion.site/3237a09565d1800fa75dea6f7e060084?source=copy_link',
+        to: '/case/code-block',
       }}
     >
       {/* Hero Cover */}

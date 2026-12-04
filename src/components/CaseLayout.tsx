@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 
 export interface TocItem {
@@ -165,6 +165,7 @@ export function CaseLayout({
     restDelta: 0.001,
   });
 
+  const { pathname } = useLocation();
   const [activeId, setActiveId] = useState<string>(toc[0]?.id ?? '');
 
   useEffect(() => {
@@ -211,10 +212,28 @@ export function CaseLayout({
           </div>
 
           <nav className="topbar-nav" aria-label="站内页面">
-            <Link to="/case/ai-agent" className="topbar-pill">
+            <Link
+              to="/case/ai-agent"
+              className={`topbar-pill ${pathname === '/case/ai-agent' ? 'is-current' : ''}`}
+            >
               AI Agent
             </Link>
-            <Link to="/resume" className="topbar-pill">
+            <Link
+              to="/case/code-block"
+              className={`topbar-pill ${pathname === '/case/code-block' ? 'is-current' : ''}`}
+            >
+              Code Block
+            </Link>
+            <Link
+              to="/case/mobile"
+              className={`topbar-pill ${pathname === '/case/mobile' ? 'is-current' : ''}`}
+            >
+              Mobile
+            </Link>
+            <Link
+              to="/resume"
+              className={`topbar-pill ${pathname === '/resume' ? 'is-current' : ''}`}
+            >
               Résumé
             </Link>
           </nav>

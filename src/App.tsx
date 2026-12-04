@@ -4,6 +4,8 @@ import { MotionConfig } from 'framer-motion';
 import { HomePage } from './pages/HomePage';
 import { ResumePage } from './pages/ResumePage';
 import { AiAgentPage } from './pages/AiAgentPage';
+import { CodeBlockPage } from './pages/CodeBlockPage';
+import { MobilePage } from './pages/MobilePage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -22,6 +24,8 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/resume" element={<ResumePage />} />
           <Route path="/case/ai-agent" element={<AiAgentPage />} />
+          <Route path="/case/code-block" element={<CodeBlockPage />} />
+          <Route path="/case/mobile" element={<MobilePage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </BrowserRouter>
