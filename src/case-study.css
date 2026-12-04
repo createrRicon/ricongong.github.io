@@ -4,22 +4,54 @@
 
 :root {
   --case-bg: #121315;
-  --case-surface: #1b1d21;
-  --case-surface-2: #22252b;
-  --case-border: rgba(255, 255, 255, 0.1);
+  --case-surface: rgba(24, 26, 31, 0.74);
+  --case-surface-2: rgba(32, 35, 42, 0.78);
+  --case-border: rgba(255, 255, 255, 0.11);
   --case-accent: #1a6bff;
-  --case-accent-soft: rgba(26, 107, 255, 0.16);
+  --case-accent-soft: rgba(26, 107, 255, 0.18);
   --case-text: #f5f7fa;
-  --case-text-muted: rgba(255, 255, 255, 0.64);
+  --case-text-muted: rgba(255, 255, 255, 0.68);
   --case-font-cn: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .case-shell {
+  position: relative;
   min-height: 100vh;
   background: var(--case-bg);
   color: var(--case-text);
   font-family: var(--case-font-cn);
   overflow-x: clip;
+}
+
+.tape-ribbon-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.case-body-wrap,
+.case-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.case-hero,
+.process-surface,
+.competitor-block,
+.tri-stage-grid,
+.goal-card,
+.feature-media,
+.retro-card,
+.surface-panel,
+.objection-card,
+.scenario-showcase,
+.validation-card,
+.phone-compare-item,
+.case-toc-sticky,
+.next-track-card {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .reading-progress {
@@ -712,8 +744,8 @@
 .retro-card {
   padding: 28px 24px;
   border-radius: 20px;
-  background: linear-gradient(160deg, rgba(26, 107, 255, 0.1), rgba(255, 255, 255, 0.03) 55%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(160deg, rgba(26, 107, 255, 0.12), rgba(20, 22, 27, 0.68) 55%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
   gap: 14px;

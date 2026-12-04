@@ -1,6 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import type { RibbonVariant } from './TapeRibbon3D';
+
+const TapeRibbon3D = lazy(() =>
+  import('./TapeRibbon3D').then((m) => ({ default: m.TapeRibbon3D }))
+);
 
 export interface TocItem {
   id: string;
@@ -168,6 +173,14 @@ export function CaseLayout({
   const { pathname } = useLocation();
   const [activeId, setActiveId] = useState<string>(toc[0]?.id ?? '');
 
+  const ribbonVariant: RibbonVariant = pathname.includes('resume')
+    ? 'resume'
+    : pathname.includes('code-block')
+      ? 'code'
+      : pathname.includes('mobile')
+        ? 'mobile'
+        : 'ai';
+
   useEffect(() => {
     if (toc.length === 0) return;
     const elements = toc
@@ -194,6 +207,9 @@ export function CaseLayout({
 
   return (
     <div className="case-shell">
+      <Suspense fallback={null}>
+        <TapeRibbon3D variant={ribbonVariant} />
+      </Suspense>
       <motion.div className="reading-progress" style={{ scaleX }} aria-hidden="true" />
 
       <header className="case-topbar">
