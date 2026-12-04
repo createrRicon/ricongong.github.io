@@ -26,8 +26,15 @@
 .tape-ribbon-canvas {
   position: fixed;
   inset: 0;
-  z-index: 0;
   pointer-events: none;
+}
+
+.tape-ribbon-canvas.is-back {
+  z-index: 0;
+}
+
+.tape-ribbon-canvas.is-front {
+  z-index: 15;
 }
 
 .case-body-wrap,
