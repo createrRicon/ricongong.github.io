@@ -109,7 +109,7 @@ export function AiAgentSandbox() {
   const [mode, setMode] = useState<DemoMode>('onboarding');
   const [expanded, setExpanded] = useState(false);
   const [showPins, setShowPins] = useState(true);
-  const [openPinId, setOpenPinId] = useState<string | null>('sb-ip');
+  const [openPinId, setOpenPinId] = useState<string | null>(null);
 
   // Interactive states
   const [promptTab, setPromptTab] = useState<PromptTab>('推荐');
@@ -121,8 +121,7 @@ export function AiAgentSandbox() {
 
   useEffect(() => {
     setExpanded(mode === 'multiagent');
-    const firstPin = SANDBOX_PINS[mode][0]?.id ?? null;
-    setOpenPinId(showPins ? firstPin : null);
+    setOpenPinId(null);
   }, [mode, showPins]);
 
   const replayMultiAgent = () => {
@@ -552,15 +551,26 @@ export function AiAgentSandbox() {
 
           {/* Figma Comment Pins overlaid cleanly on the panel */}
           {showPins &&
-            SANDBOX_PINS[mode].map((pin) => (
+            SANDBOX_PINS[mode].map((pin, pIdx, list) => (
               <FigmaCommentPin
                 key={pin.id}
                 pin={pin}
                 preferLeft={!expanded}
                 isOpen={openPinId === pin.id}
+                index={pIdx}
+                total={list.length}
                 onToggle={() =>
                   setOpenPinId((prev) => (prev === pin.id ? null : pin.id))
                 }
+                onClose={() => setOpenPinId(null)}
+                onPrev={() => {
+                  const prevPin = list[(pIdx - 1 + list.length) % list.length];
+                  setOpenPinId(prevPin.id);
+                }}
+                onNext={() => {
+                  const nextPin = list[(pIdx + 1) % list.length];
+                  setOpenPinId(nextPin.id);
+                }}
               />
             ))}
         </div>

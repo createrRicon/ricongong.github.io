@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.20",
     "framer-motion": "^12.4.7",
     "kubai-icons-react": "^0.21.1",
     "react": "^19.0.0",

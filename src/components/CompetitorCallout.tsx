@@ -1,5 +1,16 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useDismiss,
+  useFloating,
+  useInteractions,
+  type Placement,
+} from '@floating-ui/react';
 import { ZoomableImage } from './CaseLayout';
 
 export interface CommentPin {
@@ -70,60 +81,173 @@ export function FigmaCommentPin({
   pin,
   isOpen,
   onToggle,
+  onClose,
   preferLeft = false,
+  index,
+  total,
+  onPrev,
+  onNext,
 }: {
   pin: CommentPin;
   isOpen: boolean;
   onToggle: () => void;
+  onClose?: () => void;
   preferLeft?: boolean;
+  index?: number;
+  total?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
 }) {
-  const alignRight = preferLeft || pin.xPercent > 55;
+  const [hovered, setHovered] = useState(false);
+
+  const initialPlacement: Placement =
+    preferLeft || pin.xPercent > 58 ? 'left-start' : 'right-start';
+
+  const { refs, floatingStyles, context, placement } = useFloating({
+    open: isOpen,
+    onOpenChange: (nextOpen) => {
+      if (!nextOpen && isOpen) {
+        if (onClose) onClose();
+        else onToggle();
+      }
+    },
+    placement: initialPlacement,
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(12),
+      flip({
+        fallbackAxisSideDirection: 'start',
+        padding: 16,
+      }),
+      shift({ padding: 16 }),
+    ],
+  });
+
+  const dismiss = useDismiss(context, {
+    outsidePress: (event) => {
+      const target = event.target as HTMLElement | null;
+      return !target?.closest('.figma-pin-trigger');
+    },
+  });
+
+  const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
+
+  const expandLeft = preferLeft || pin.xPercent > 62;
+  const isLeftSide = placement.startsWith('left');
 
   return (
     <div
-      className={`figma-pin-anchor ${isOpen ? 'is-open' : ''}`}
+      className={`figma-pin-anchor ${isOpen ? 'is-open' : ''} ${
+        hovered ? 'is-hovered' : ''
+      } ${expandLeft ? 'expand-left' : ''}`}
       style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
     >
       <button
+        ref={refs.setReference}
         type="button"
-        className={`figma-pin-btn ${isOpen ? 'is-open' : ''}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggle();
-        }}
+        className={`figma-pin-trigger ${isOpen ? 'is-open' : ''} ${
+          hovered && !isOpen ? 'is-preview' : ''
+        } ${expandLeft ? 'expand-left' : ''}`}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
+        {...getReferenceProps({
+          onClick: (e) => {
+            e.stopPropagation();
+            setHovered(false);
+            onToggle();
+          },
+        })}
         aria-expanded={isOpen}
         aria-label={`查看批注 ${pin.num}：${pin.title}`}
       >
         <span className="figma-pin-avatar">R</span>
+        <AnimatePresence initial={false}>
+          {hovered && !isOpen && (
+            <motion.span
+              className="figma-pin-preview"
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: 'auto' }}
+              exit={{ opacity: 0, width: 0 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+            >
+              <span className="figma-pin-preview-title">{pin.title}</span>
+            </motion.span>
+          )}
+        </AnimatePresence>
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className={`figma-comment-card ${alignRight ? 'align-right' : ''}`}
-            initial={{ opacity: 0, scale: 0.92, y: 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 4 }}
-            transition={{ duration: 0.16 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="figma-comment-head">
-              <span className="figma-comment-avatar">R</span>
-              <span className="figma-comment-author">Ricon</span>
-              <span className="figma-comment-tag">{pin.title}</span>
-              <button
-                type="button"
-                className="figma-comment-close"
-                onClick={onToggle}
-                aria-label="关闭评论"
+      <FloatingPortal>
+        <AnimatePresence>
+          {isOpen && (
+            <div
+              ref={refs.setFloating}
+              style={{ ...floatingStyles, zIndex: 9999 }}
+              {...getFloatingProps()}
+            >
+              <motion.div
+                className="figma-comment-card"
+                style={{
+                  transformOrigin: isLeftSide ? 'top right' : 'top left',
+                }}
+                initial={{ opacity: 0, scale: 0.92, y: 4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 2 }}
+                transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                onClick={(e) => e.stopPropagation()}
               >
-                ✕
-              </button>
+                <div className="figma-comment-head">
+                  <span className="figma-comment-avatar">R</span>
+                  <div className="figma-comment-meta">
+                    <span className="figma-comment-author">Ricon</span>
+                    {typeof index === 'number' && typeof total === 'number' && total > 1 && (
+                      <span className="figma-comment-count">
+                        {index + 1} / {total}
+                      </span>
+                    )}
+                  </div>
+                  <div className="figma-comment-tools">
+                    {onPrev && onNext && total && total > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          className="figma-comment-tool-btn"
+                          onClick={onPrev}
+                          aria-label="上一条评论"
+                          title="上一条"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          type="button"
+                          className="figma-comment-tool-btn"
+                          onClick={onNext}
+                          aria-label="下一条评论"
+                          title="下一条"
+                        >
+                          ›
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="figma-comment-tool-btn"
+                      onClick={() => (onClose ? onClose() : onToggle())}
+                      aria-label="关闭评论"
+                      title="关闭 (Esc)"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <div className="figma-comment-title">{pin.title}</div>
+                <p className="figma-comment-body">{pin.text}</p>
+              </motion.div>
             </div>
-            <p className="figma-comment-body">{pin.text}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </FloatingPortal>
     </div>
   );
 }
@@ -131,17 +255,15 @@ export function FigmaCommentPin({
 export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
   const [activeTabId, setActiveTabId] = useState<CompetitorTabData['id']>(tabs[0].id);
   const currentTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
-  const [openPinId, setOpenPinId] = useState<string | null>(
-    tabs[0].screens[0]?.pins[0]?.id ?? null
-  );
+  const [openPinId, setOpenPinId] = useState<string | null>(null);
 
   const handleSwitchTab = (tab: CompetitorTabData) => {
     setActiveTabId(tab.id);
-    setOpenPinId(tab.screens[0]?.pins[0]?.id ?? null);
+    setOpenPinId(null);
   };
 
   return (
-    <div className="competitor-tabs-shell" onClick={() => setOpenPinId(null)}>
+    <div className="competitor-tabs-shell">
       <div className="competitor-tab-bar" role="tablist" aria-label="竞品调研切换">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTabId;
@@ -152,17 +274,14 @@ export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
               role="tab"
               aria-selected={isActive}
               className={`competitor-tab-btn ${isActive ? 'is-active' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSwitchTab(tab);
-              }}
+              onClick={() => handleSwitchTab(tab)}
             >
               {tab.id === 'notion' ? <NotionLogo /> : <AirtableLogo />}
               <span>{tab.name}</span>
             </button>
           );
         })}
-        <span className="competitor-hint">点击图中评论图钉查看拆解笔记</span>
+        <span className="competitor-hint">悬停预览 · 点击图中图钉查看拆解</span>
       </div>
 
       <AnimatePresence mode="wait">
@@ -181,14 +300,26 @@ export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
                 alt={screen.alt}
                 className="figma-annotated-img"
               />
-              {screen.pins.map((pin) => (
+              {screen.pins.map((pin, pIdx) => (
                 <FigmaCommentPin
                   key={pin.id}
                   pin={pin}
                   isOpen={openPinId === pin.id}
+                  index={pIdx}
+                  total={screen.pins.length}
                   onToggle={() =>
                     setOpenPinId((prev) => (prev === pin.id ? null : pin.id))
                   }
+                  onClose={() => setOpenPinId(null)}
+                  onPrev={() => {
+                    const prevPin =
+                      screen.pins[(pIdx - 1 + screen.pins.length) % screen.pins.length];
+                    setOpenPinId(prevPin.id);
+                  }}
+                  onNext={() => {
+                    const nextPin = screen.pins[(pIdx + 1) % screen.pins.length];
+                    setOpenPinId(nextPin.id);
+                  }}
                 />
               ))}
             </div>

@@ -3007,74 +3007,146 @@
   display: block;
 }
 
-/* Authentic Figma Comment Pin (teardrop) & Popover */
+/* Authentic Figma Comment Pin (3-state: teardrop -> hover preview pill -> Portal thread card) */
 .figma-pin-anchor {
   position: absolute;
-  transform: translate(-20%, -85%);
+  transform: translate(-16px, -28px);
   z-index: 14;
 }
 
-.figma-pin-anchor.is-open {
-  z-index: 30;
+.figma-pin-anchor.expand-left {
+  transform: translate(calc(-100% + 16px), -28px);
 }
 
-.figma-pin-btn {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 50% 50% 50% 3px;
-  border: 2px solid #ffffff;
-  background: #0d99ff;
-  color: #ffffff;
+.figma-pin-anchor.is-hovered {
+  z-index: 26;
+}
+
+.figma-pin-anchor.is-open {
+  z-index: 32;
+}
+
+.figma-pin-trigger {
+  height: 32px;
+  min-width: 32px;
+  padding: 3px;
+  border-radius: 16px 16px 16px 2px;
+  border: 1.5px solid rgba(17, 24, 39, 0.14);
+  background: #ffffff;
+  color: #111827;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 0;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  transition: transform 0.16s ease, background 0.16s ease;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    0 8px 20px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    box-shadow 0.18s ease,
+    border-radius 0.18s ease;
+  white-space: nowrap;
 }
 
-.figma-pin-btn:hover,
-.figma-pin-btn.is-open {
-  transform: scale(1.12);
-  background: #1a6bff;
+.figma-pin-trigger.expand-left {
+  flex-direction: row-reverse;
+  border-radius: 16px 16px 2px 16px;
+}
+
+.figma-pin-trigger:hover {
+  transform: translateY(-1px) scale(1.03);
+  border-color: rgba(13, 153, 255, 0.55);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    0 10px 24px rgba(13, 153, 255, 0.2);
+}
+
+.figma-pin-trigger.is-preview {
+  padding-right: 11px;
+}
+
+.figma-pin-trigger.is-preview.expand-left {
+  padding-right: 3px;
+  padding-left: 11px;
+}
+
+.figma-pin-trigger.is-open {
+  background: #0d99ff;
+  border-color: #ffffff;
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 4px rgba(13, 153, 255, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 .figma-pin-avatar {
-  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #0d99ff;
+  color: #ffffff;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
+.figma-pin-trigger.is-open .figma-pin-avatar {
+  background: #ffffff;
+  color: #0d99ff;
+}
+
+.figma-pin-preview {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.figma-pin-preview-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2937;
+  padding-left: 7px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.figma-pin-trigger.expand-left .figma-pin-preview-title {
+  padding-left: 0;
+  padding-right: 7px;
+}
+
+/* Portal Comment Thread Card */
 .figma-comment-card {
-  position: absolute;
-  top: 0;
-  left: 38px;
-  width: 268px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #2c2c2c;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  width: 284px;
+  padding: 13px 14px 14px;
+  border-radius: 13px;
+  background: #232529;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.56),
+    0 2px 8px rgba(0, 0, 0, 0.3);
   color: #ffffff;
   text-align: left;
-}
-
-.figma-comment-card.align-right {
-  left: auto;
-  right: 38px;
+  font-family: inherit;
 }
 
 .figma-comment-head {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 9px;
 }
 
 .figma-comment-avatar {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
   background: #0d99ff;
   color: #ffffff;
@@ -3086,36 +3158,65 @@
   flex-shrink: 0;
 }
 
+.figma-comment-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .figma-comment-author {
   font-size: 12px;
   font-weight: 600;
   color: #ffffff;
 }
 
-.figma-comment-tag {
+.figma-comment-count {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.58);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.45);
 }
 
-.figma-comment-close {
+.figma-comment-tools {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.figma-comment-tool-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
-  font-size: 12px;
-  padding: 2px;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
-.figma-comment-close:hover {
+.figma-comment-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
+}
+
+.figma-comment-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+  line-height: 1.4;
 }
 
 .figma-comment-body {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* Section 03 Sketch -> Converge -> Solution */
