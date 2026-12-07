@@ -1,11 +1,10 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import codeBlockIcon from '../assets/icons/code-block.svg';
 import aiAgentIcon from '../assets/icons/ai-agent.svg';
 import mobilePhoneIcon from '../assets/icons/mobile-phone.svg';
-import portraitImg from '../assets/resume/portrait.png';
-import { EffectLayer, type EffectSettings } from '../components/AsciiDitherEffect';
+import brandMonitorIcon from '../assets/icons/brand-monitor.svg';
 import '../craft.css';
 
 /* ============================================================================
@@ -257,23 +256,20 @@ function ZDepthStackSpecimen() {
 }
 
 /* ============================================================================
-   04. Left-to-Right Gradient Wipe into ASCII Shader Card (no control panel)
+   04. Dynamic Animated ASCII Shader Wipe over Brand Icon Card (L -> R on hover)
    ============================================================================ */
-const ASCII_WIPE_SETTINGS: EffectSettings = {
-  filter: 'ascii',
-  mask: 88,
-  palette: 'blue',
-  inkTone: 'shadows',
-  strength: 100,
-  size: 28,
-  spacing: 0,
-};
+const LIVE_ASCII_CHARS = '  .,:;-=+xX08S#&@';
 
 function AsciiWipeCardSpecimen() {
   const prefersReduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const active = hovered || pinned;
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pointerRef = useRef({ x: 0.5, y: 0.5, inside: false });
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   const target = useMotionValue(0);
   const progress = useSpring(target, { stiffness: 120, damping: 20, mass: 0.9 });
@@ -289,32 +285,185 @@ function AsciiWipeCardSpecimen() {
     return `linear-gradient(90deg, #000 ${lead.toFixed(1)}%, transparent ${tail.toFixed(1)}%)`;
   });
 
-  // Subtle traveling scanline right along the wipe frontier
   const scanLeft = useTransform(progress, (p) => `${(-12 + p * 124).toFixed(1)}%`);
   const scanOpacity = useTransform(progress, (p) => {
     const edge = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI);
-    return Number((edge * 0.9).toFixed(3));
+    return Number((edge * 0.92).toFixed(3));
   });
+
+  // Live 60fps animated ASCII matrix sampled from the Brand gradient + monitor icon silhouette
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 400;
+    const H = 214;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    // Pre-sample the Brand icon + gradient into an offscreen buffer
+    const sampW = 100;
+    const sampH = 54;
+    const off = document.createElement('canvas');
+    off.width = sampW;
+    off.height = sampH;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    let iconPixels: Uint8ClampedArray | null = null;
+
+    const iconImg = new Image();
+    iconImg.src = brandMonitorIcon;
+    const buildSample = () => {
+      if (!octx) return;
+      const g = octx.createLinearGradient(0, 0, sampW, sampH * 0.15);
+      g.addColorStop(0, '#0c5c3e');
+      g.addColorStop(1, '#228b3b');
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, sampW, sampH);
+      if (iconImg.complete && iconImg.naturalWidth > 0) {
+        // Match .craft-wipe-icon placement (width: 146px, right: 20px, top: 14px in 400x214)
+        const scaleX = sampW / W;
+        const scaleY = sampH / H;
+        const iw = 146 * scaleX;
+        const ih = (146 * (iconImg.naturalHeight / iconImg.naturalWidth)) * scaleY;
+        const ix = (W - 20 - 146) * scaleX;
+        const iy = 14 * scaleY;
+        octx.drawImage(iconImg, ix, iy, iw, ih);
+      }
+      iconPixels = octx.getImageData(0, 0, sampW, sampH).data;
+    };
+
+    iconImg.onload = buildSample;
+    buildSample();
+
+    const cols = 42;
+    const rows = 20;
+    const cellW = W / cols;
+    const cellH = H / rows;
+
+    let raf = 0;
+    const start = performance.now();
+
+    const draw = (now: number) => {
+      const t = prefersReduced ? 0 : (now - start) / 1000;
+      const pVal = progress.get();
+
+      if (pVal > 0.005 || activeRef.current) {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Deep emerald-obsidian base with vertical veil
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#071b16');
+        bg.addColorStop(0.55, '#0b2b20');
+        bg.addColorStop(1, '#103b25');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const ptr = pointerRef.current;
+
+        for (let r = 0; r < rows; r++) {
+          const ny = (r + 0.5) / rows;
+          const sy = Math.min(sampH - 1, Math.floor(ny * sampH));
+          for (let c = 0; c < cols; c++) {
+            const nx = (c + 0.5) / cols;
+            const sx = Math.min(sampW - 1, Math.floor(nx * sampW));
+
+            let baseLum = 0.25;
+            if (iconPixels) {
+              const idx = (sy * sampW + sx) * 4;
+              baseLum =
+                (0.299 * iconPixels[idx] +
+                  0.587 * iconPixels[idx + 1] +
+                  0.114 * iconPixels[idx + 2]) /
+                255;
+            }
+
+            // Dynamic flowing wave + subtle shimmer across the grid
+            const wave =
+              Math.sin(c * 0.28 - t * 3.1 + Math.cos(r * 0.35 + t * 1.4)) * 0.16 +
+              Math.cos((c - r) * 0.22 + t * 2.3) * 0.1;
+
+            // Cursor energy boost
+            let pointerBoost = 0;
+            if (ptr.inside) {
+              const dx = nx - ptr.x;
+              const dy = (ny - ptr.y) * (H / W);
+              const dist = Math.hypot(dx, dy);
+              pointerBoost = Math.exp(-dist * 5.2) * 0.38;
+            }
+
+            const tone = Math.max(0, Math.min(1, baseLum * 1.15 - 0.12 + wave + pointerBoost));
+            if (tone <= 0.06) continue;
+
+            const charIdx = Math.min(
+              LIVE_ASCII_CHARS.length - 1,
+              Math.round(tone * (LIVE_ASCII_CHARS.length - 1))
+            );
+            const ch = LIVE_ASCII_CHARS[charIdx];
+            if (!ch || ch === ' ') continue;
+
+            // Emerald -> bright mint-lime highlights on high tone & icon edges
+            const cr = Math.round(32 + tone * 145);
+            const cg = Math.round(165 + tone * 90);
+            const cb = Math.round(118 + tone * 85);
+            const alpha = Math.min(0.95, 0.2 + tone * 0.78);
+
+            ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(2)})`;
+            ctx.fillText(ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      if (!prefersReduced) {
+        raf = requestAnimationFrame(draw);
+      }
+    };
+
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [prefersReduced, progress]);
+
+  const handleMove = (e: MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current.x = (e.clientX - rect.left) / rect.width;
+    pointerRef.current.y = (e.clientY - rect.top) / rect.height;
+    pointerRef.current.inside = true;
+  };
 
   return (
     <button
       type="button"
       className="craft-specimen-wrap craft-wipe-wrap"
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseMove={handleMove}
+      onMouseLeave={() => {
+        setHovered(false);
+        pointerRef.current.inside = false;
+      }}
       onClick={() => setPinned((v) => !v)}
       aria-pressed={active}
-      aria-label="Left-to-right ASCII Shader Wipe Card"
+      aria-label="Dynamic ASCII Shader Wipe Card"
     >
-      {/* Base Original Image */}
-      <img
-        src={portraitImg}
-        alt="Ricon portrait"
-        className="craft-wipe-base"
-      />
-      <div className="craft-wipe-scrim" aria-hidden="true" />
+      {/* Resting Card: Brand emerald gradient + monitor icon (matches Cells 01-03) */}
+      <div className="craft-wipe-brand-base">
+        <img
+          src={brandMonitorIcon}
+          alt=""
+          aria-hidden="true"
+          className="craft-wipe-icon"
+        />
+      </div>
 
-      {/* ASCII Effect Layer revealed via feathered L->R gradient mask */}
+      {/* Live animated ASCII layer revealed via feathered L -> R gradient mask */}
       <motion.div
         className="craft-wipe-reveal"
         style={
@@ -326,16 +475,10 @@ function AsciiWipeCardSpecimen() {
               }
         }
       >
-        <EffectLayer
-          src={portraitImg}
-          alt=""
-          settings={ASCII_WIPE_SETTINGS}
-          theme="dark"
-          className="craft-wipe-fx"
-        />
+        <canvas ref={canvasRef} className="craft-wipe-canvas" aria-hidden="true" />
       </motion.div>
 
-      {/* Traveling blue scanline accent along wipe edge */}
+      {/* Traveling emerald-mint scanline along wipe edge */}
       {!prefersReduced && (
         <motion.div
           className="craft-wipe-scanline"
@@ -346,9 +489,9 @@ function AsciiWipeCardSpecimen() {
 
       <div className="craft-face-copy">
         <span className="craft-face-kicker">
-          {active ? 'ASCII Shader · Active' : 'Hover · Left → Right Wipe'}
+          {active ? 'Live ASCII · Rippling' : 'Hover · Left → Right Wipe'}
         </span>
-        <span className="craft-face-title">ASCII Wipe</span>
+        <span className="craft-face-title">Brand</span>
       </div>
     </button>
   );
