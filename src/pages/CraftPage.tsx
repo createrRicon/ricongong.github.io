@@ -5,6 +5,7 @@ import codeBlockIcon from '../assets/icons/code-block.svg';
 import aiAgentIcon from '../assets/icons/ai-agent.svg';
 import mobilePhoneIcon from '../assets/icons/mobile-phone.svg';
 import brandMonitorIcon from '../assets/icons/brand-monitor.svg';
+import resumeDocIcon from '../assets/icons/resume-doc.svg';
 import '../craft.css';
 
 /* ============================================================================
@@ -504,6 +505,7 @@ function AsciiWipeCardSpecimen() {
     >
       {/* Resting Card: Brand emerald gradient + monitor icon (matches Cells 01-03) */}
       <div className="craft-wipe-brand-base">
+        <span className="craft-brand-blob" aria-hidden="true" />
         <img
           src={brandMonitorIcon}
           alt=""
@@ -547,6 +549,154 @@ function AsciiWipeCardSpecimen() {
 }
 
 /* ============================================================================
+   05. Shatter & Reassemble Card (12-shard airtight triangulation + magnetic snap)
+   ============================================================================ */
+interface ShardDef {
+  id: number;
+  clip: string;
+  tx: number;
+  ty: number;
+  rz: number;
+  rx: number;
+  ry: number;
+  delay: number;
+}
+
+const SHARDS: ShardDef[] = [
+  { id: 1, clip: 'polygon(0% 0%, 48% 0%, 30% 34%)', tx: -28, ty: -24, rz: -11, rx: 14, ry: -12, delay: 0.01 },
+  { id: 2, clip: 'polygon(48% 0%, 100% 0%, 66% 30%)', tx: 26, ty: -26, rz: 10, rx: 16, ry: 12, delay: 0.03 },
+  { id: 3, clip: 'polygon(48% 0%, 66% 30%, 30% 34%)', tx: -2, ty: -20, rz: 6, rx: 18, ry: -6, delay: 0.0 },
+  { id: 4, clip: 'polygon(0% 0%, 30% 34%, 0% 56%)', tx: -36, ty: -6, rz: -14, rx: -8, ry: -18, delay: 0.04 },
+  { id: 5, clip: 'polygon(100% 0%, 100% 46%, 66% 30%)', tx: 36, ty: -8, rz: 13, rx: -10, ry: 18, delay: 0.02 },
+  { id: 6, clip: 'polygon(30% 34%, 66% 30%, 52% 68%)', tx: 4, ty: -4, rz: -7, rx: 12, ry: 10, delay: 0.0 },
+  { id: 7, clip: 'polygon(0% 56%, 30% 34%, 52% 68%)', tx: -26, ty: 10, rz: 9, rx: -14, ry: -12, delay: 0.03 },
+  { id: 8, clip: 'polygon(66% 30%, 100% 46%, 52% 68%)', tx: 28, ty: 8, rz: -10, rx: -12, ry: 14, delay: 0.02 },
+  { id: 9, clip: 'polygon(0% 56%, 52% 68%, 0% 100%)', tx: -32, ty: 24, rz: -12, rx: -16, ry: -14, delay: 0.05 },
+  { id: 10, clip: 'polygon(0% 100%, 52% 68%, 54% 100%)', tx: -10, ty: 30, rz: 8, rx: -18, ry: -4, delay: 0.03 },
+  { id: 11, clip: 'polygon(52% 68%, 100% 46%, 100% 100%)', tx: 34, ty: 22, rz: 12, rx: -14, ry: 16, delay: 0.04 },
+  { id: 12, clip: 'polygon(52% 68%, 100% 100%, 54% 100%)', tx: 14, ty: 28, rz: -9, rx: -18, ry: 8, delay: 0.02 },
+];
+
+function ShatterCardSpecimen() {
+  const prefersReduced = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [pulseShatter, setPulseShatter] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const shattered = hovered || pulseShatter;
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const triggerPulse = () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    setPulseShatter(true);
+    timerRef.current = window.setTimeout(() => {
+      setPulseShatter(false);
+    }, 520);
+  };
+
+  return (
+    <button
+      type="button"
+      className="craft-specimen-wrap craft-shatter-wrap"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={triggerPulse}
+      aria-pressed={shattered}
+      aria-label="Shatter and Reassemble Card"
+    >
+      {/* Underlying fracture glow revealed when shards separate */}
+      <motion.div
+        className="craft-shatter-core"
+        animate={{
+          opacity: shattered ? 1 : 0,
+          scale: shattered ? 1 : 0.86,
+        }}
+        transition={{ duration: 0.25 }}
+        aria-hidden="true"
+      >
+        <span className="craft-shatter-core-label">REASSEMBLE ON RELEASE</span>
+      </motion.div>
+
+      {/* Seamless intact surface at rest to prevent 0.5px clip-path hairline seams */}
+      <motion.div
+        className="craft-shard-surface craft-shatter-intact"
+        animate={{ opacity: shattered ? 0 : 1 }}
+        transition={{ duration: shattered ? 0.04 : 0.16, delay: shattered ? 0 : 0.22 }}
+        aria-hidden="true"
+      >
+        <img src={resumeDocIcon} alt="" className="craft-shatter-icon" />
+        <div className="craft-face-copy">
+          <span className="craft-face-kicker">Hover · Shatter / Snap</span>
+          <span className="craft-face-title">Résumé</span>
+        </div>
+      </motion.div>
+
+      {/* 12 airtight polygonal shards */}
+      {SHARDS.map((shard) => (
+        <motion.div
+          key={shard.id}
+          className={`craft-shard ${shattered ? 'is-shattered' : ''}`}
+          style={{ clipPath: shard.clip }}
+          animate={
+            shattered && !prefersReduced
+              ? {
+                  x: shard.tx,
+                  y: shard.ty,
+                  rotateZ: shard.rz,
+                  rotateX: shard.rx,
+                  rotateY: shard.ry,
+                  scale: 0.94,
+                }
+              : {
+                  x: 0,
+                  y: 0,
+                  rotateZ: 0,
+                  rotateX: 0,
+                  rotateY: 0,
+                  scale: 1,
+                }
+          }
+          transition={
+            shattered
+              ? {
+                  type: 'spring',
+                  stiffness: 220,
+                  damping: 18,
+                  mass: 0.85,
+                  delay: shard.delay,
+                }
+              : {
+                  type: 'spring',
+                  stiffness: 320,
+                  damping: 24,
+                  mass: 0.9,
+                  delay: (0.05 - shard.delay) * 0.6,
+                }
+          }
+        >
+          <div className="craft-shard-surface">
+            <img
+              src={resumeDocIcon}
+              alt=""
+              aria-hidden="true"
+              className="craft-shatter-icon"
+            />
+            <div className="craft-face-copy">
+              <span className="craft-face-kicker">Hover · Shatter / Snap</span>
+              <span className="craft-face-title">Résumé</span>
+            </div>
+          </div>
+        </motion.div>
+      ))}
+    </button>
+  );
+}
+
+/* ============================================================================
    Main /craft Page
    ============================================================================ */
 export function CraftPage() {
@@ -557,13 +707,13 @@ export function CraftPage() {
           <Link to="/" className="craft-back">
             ← Ricon Portfolio
           </Link>
-          <span className="craft-nav-tag">Craft · 04 Experiments</span>
+          <span className="craft-nav-tag">Craft · 05 Experiments</span>
         </nav>
 
         <header className="craft-hero">
           <h1 className="craft-title">Interaction Craft</h1>
           <p className="craft-subtitle">
-            独立于作品集主线的动效与材质实验宫格——垂直翻转、水平镜面翻面、Z 轴多层景深与左至右 ASCII 渐变扫屏。
+            独立于作品集主线的动效与材质实验宫格——垂直翻转、水平镜面翻面、凹陷景深视窗、动态 ASCII 扫屏与碎片重组。
           </p>
         </header>
 
@@ -616,7 +766,20 @@ export function CraftPage() {
                 <span className="craft-num">04</span>
                 <span className="craft-name">ASCII Shader Wipe</span>
               </div>
-              <span className="craft-spec">L → R gradient mask · ASCII</span>
+              <span className="craft-spec">L → R gradient mask · live ASCII</span>
+            </div>
+          </section>
+
+          <section className="craft-cell craft-cell-wide">
+            <div className="craft-stage">
+              <ShatterCardSpecimen />
+            </div>
+            <div className="craft-meta">
+              <div className="craft-meta-left">
+                <span className="craft-num">05</span>
+                <span className="craft-name">Shatter &amp; Reassemble</span>
+              </div>
+              <span className="craft-spec">12-shard polygon burst · magnetic snap</span>
             </div>
           </section>
         </main>
