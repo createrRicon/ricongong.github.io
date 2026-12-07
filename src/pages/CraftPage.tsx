@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import codeBlockIcon from '../assets/icons/code-block.svg';
 import aiAgentIcon from '../assets/icons/ai-agent.svg';
 import mobilePhoneIcon from '../assets/icons/mobile-phone.svg';
+import portraitImg from '../assets/resume/portrait.png';
+import {
+  EffectLayer,
+  EffectPanel,
+  RECOMMENDED_SETTINGS,
+  type EffectFilter,
+  type EffectSettings,
+} from '../components/AsciiDitherEffect';
 import '../craft.css';
 
 /* ============================================================================
@@ -255,215 +263,51 @@ function ZDepthStackSpecimen() {
 }
 
 /* ============================================================================
-   04. Interactive WebGL GLSL Fragment Shader (Zero-dependency fluid iridescence)
+   04. ASCII / Ordered Bayer Dither Specimen + Live Control Panel
    ============================================================================ */
-const VERTEX_SRC = `
-  attribute vec2 a_pos;
-  void main() {
-    gl_Position = vec4(a_pos, 0.0, 1.0);
-  }
-`;
+function AsciiDitherSpecimen() {
+  const [activeFilter, setActiveFilter] = useState<EffectFilter>('ascii');
+  const [byFilter, setByFilter] = useState<Record<EffectFilter, EffectSettings>>({
+    ascii: { ...RECOMMENDED_SETTINGS.ascii },
+    dither: { ...RECOMMENDED_SETTINGS.dither },
+  });
 
-const FRAGMENT_SRC = `
-  precision mediump float;
-  uniform vec2 u_res;
-  uniform float u_time;
-  uniform vec2 u_mouse;
-  uniform float u_hover;
+  const currentSettings = byFilter[activeFilter];
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
+  const handleChange = (patch: Partial<EffectSettings>) => {
+    setByFilter((prev) => ({
+      ...prev,
+      [activeFilter]: {
+        ...prev[activeFilter],
+        ...patch,
+        filter: activeFilter,
+      },
+    }));
+  };
 
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-      u.y
-    );
-  }
-
-  float fbm(vec2 p) {
-    float v = 0.0;
-    float a = 0.5;
-    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
-      v += a * noise(p);
-      p = rot * p * 2.02;
-      a *= 0.5;
-    }
-    return v;
-  }
-
-  void main() {
-    vec2 uv = gl_FragCoord.xy / u_res.xy;
-    vec2 p = (gl_FragCoord.xy - 0.5 * u_res.xy) / min(u_res.x, u_res.y);
-
-    vec2 m = (u_mouse - 0.5) * vec2(u_res.x / u_res.y, 1.0);
-    float dist = length(p - m);
-    float ripple = sin(dist * 14.0 - u_time * 3.6) * exp(-dist * 3.2) * u_hover * 0.22;
-
-    float t = u_time * 0.28;
-    vec2 q = vec2(fbm(p * 1.7 + vec2(t, -t * 0.6)), fbm(p * 1.7 + vec2(5.2, 1.3) - t * 0.5));
-    float f = fbm(p * 2.1 + q * 2.2 + ripple);
-
-    vec3 deepNavy = vec3(0.02, 0.04, 0.36);
-    vec3 electricBlue = vec3(0.10, 0.42, 1.0);
-    vec3 warmOrange = vec3(0.98, 0.44, 0.20);
-    vec3 highlight = vec3(0.88, 0.95, 1.0);
-
-    vec3 col = mix(deepNavy, electricBlue, smoothstep(0.18, 0.72, f));
-    col = mix(col, warmOrange, smoothstep(0.56, 0.92, q.x + ripple * 1.6) * 0.78);
-
-    float glow = exp(-dist * 3.6) * u_hover * 0.42;
-    col += highlight * glow;
-
-    float grain = (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.035;
-    col += grain;
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-function ShaderSpecimen() {
-  const prefersReduced = useReducedMotion();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mouseRef = useRef({ x: 0.5, y: 0.5, hover: 0, targetHover: 0 });
-  const [shaderActive, setShaderActive] = useState(true);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || prefersReduced) {
-      setShaderActive(false);
-      return;
-    }
-
-    const gl = canvas.getContext('webgl', { antialias: true, powerPreference: 'low-power' });
-    if (!gl) {
-      setShaderActive(false);
-      return;
-    }
-
-    const compile = (type: number, src: string) => {
-      const sh = gl.createShader(type);
-      if (!sh) return null;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh);
-        return null;
-      }
-      return sh;
-    };
-
-    const vs = compile(gl.VERTEX_SHADER, VERTEX_SRC);
-    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SRC);
-    if (!vs || !fs) {
-      setShaderActive(false);
-      return;
-    }
-
-    const prog = gl.createProgram();
-    if (!prog) return;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      setShaderActive(false);
-      return;
-    }
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-
-    const posLoc = gl.getAttribLocation(prog, 'a_pos');
-    const resLoc = gl.getUniformLocation(prog, 'u_res');
-    const timeLoc = gl.getUniformLocation(prog, 'u_time');
-    const mouseLoc = gl.getUniformLocation(prog, 'u_mouse');
-    const hoverLoc = gl.getUniformLocation(prog, 'u_hover');
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-      const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-    };
-
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    let raf = 0;
-    const start = performance.now();
-
-    const render = (now: number) => {
-      const t = (now - start) / 1000;
-      const m = mouseRef.current;
-      m.hover += (m.targetHover - m.hover) * 0.08;
-
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(prog);
-      gl.enableVertexAttribArray(posLoc);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-      gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform1f(timeLoc, t);
-      gl.uniform2f(mouseLoc, m.x, 1.0 - m.y);
-      gl.uniform1f(hoverLoc, m.hover);
-
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      raf = requestAnimationFrame(render);
-    };
-
-    raf = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-    };
-  }, [prefersReduced]);
-
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseRef.current.x = (e.clientX - rect.left) / rect.width;
-    mouseRef.current.y = (e.clientY - rect.top) / rect.height;
+  const handleReset = () => {
+    setByFilter((prev) => ({
+      ...prev,
+      [activeFilter]: { ...RECOMMENDED_SETTINGS[activeFilter] },
+    }));
   };
 
   return (
-    <div
-      className="craft-specimen-wrap craft-shader-wrap"
-      onMouseEnter={() => {
-        mouseRef.current.targetHover = 1;
-      }}
-      onMouseMove={handleMove}
-      onMouseLeave={() => {
-        mouseRef.current.targetHover = 0;
-      }}
-      role="img"
-      aria-label="Interactive GLSL Fluid Shader Card"
-    >
-      <canvas ref={canvasRef} className="craft-shader-canvas" />
-      <span className="craft-shader-badge">{shaderActive ? 'WebGL · 60fps' : 'Static Fallback'}</span>
-      <div className="craft-face-copy">
-        <span className="craft-face-kicker">Fragment Shader · Cursor Ripple</span>
-        <span className="craft-face-title">Fluid Lab</span>
-      </div>
+    <div className="fx-showcase">
+      <EffectLayer
+        src={portraitImg}
+        alt="Ricon portrait with ASCII and Bayer ordered dither filter"
+        settings={currentSettings}
+        theme="dark"
+        className="fx-showcase-media"
+      />
+      <EffectPanel
+        settings={currentSettings}
+        previewSrc={portraitImg}
+        onChange={handleChange}
+        onSwitchFilter={setActiveFilter}
+        onReset={handleReset}
+      />
     </div>
   );
 }
@@ -485,7 +329,7 @@ export function CraftPage() {
         <header className="craft-hero">
           <h1 className="craft-title">Interaction Craft</h1>
           <p className="craft-subtitle">
-            独立于作品集主线的动效与材质实验宫格——分别测试垂直翻转、水平镜面翻面、Z 轴多层景深与实时 GLSL 着色器。
+            独立于作品集主线的动效与材质实验宫格——分别测试垂直翻转、水平镜面翻面、Z 轴多层景深与实时 ASCII / Bayer Dither 滤镜。
           </p>
         </header>
 
@@ -516,7 +360,7 @@ export function CraftPage() {
             </div>
           </section>
 
-          <section className="craft-cell">
+          <section className="craft-cell craft-cell-wide">
             <div className="craft-stage">
               <ZDepthStackSpecimen />
             </div>
@@ -529,16 +373,16 @@ export function CraftPage() {
             </div>
           </section>
 
-          <section className="craft-cell">
-            <div className="craft-stage">
-              <ShaderSpecimen />
+          <section className="craft-cell craft-cell-wide">
+            <div className="craft-stage craft-stage-fx">
+              <AsciiDitherSpecimen />
             </div>
             <div className="craft-meta">
               <div className="craft-meta-left">
                 <span className="craft-num">04</span>
-                <span className="craft-name">GLSL Fluid Shader</span>
+                <span className="craft-name">ASCII / Ordered Dither</span>
               </div>
-              <span className="craft-spec">WebGL · fBm + cursor ripple</span>
+              <span className="craft-spec">Canvas 2D · Bayer 4×4 · live controls</span>
             </div>
           </section>
         </main>
