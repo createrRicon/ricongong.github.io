@@ -5,13 +5,7 @@ import codeBlockIcon from '../assets/icons/code-block.svg';
 import aiAgentIcon from '../assets/icons/ai-agent.svg';
 import mobilePhoneIcon from '../assets/icons/mobile-phone.svg';
 import portraitImg from '../assets/resume/portrait.png';
-import {
-  EffectLayer,
-  EffectPanel,
-  RECOMMENDED_SETTINGS,
-  type EffectFilter,
-  type EffectSettings,
-} from '../components/AsciiDitherEffect';
+import { EffectLayer, type EffectSettings } from '../components/AsciiDitherEffect';
 import '../craft.css';
 
 /* ============================================================================
@@ -263,52 +257,100 @@ function ZDepthStackSpecimen() {
 }
 
 /* ============================================================================
-   04. ASCII / Ordered Bayer Dither Specimen + Live Control Panel
+   04. Left-to-Right Gradient Wipe into ASCII Shader Card (no control panel)
    ============================================================================ */
-function AsciiDitherSpecimen() {
-  const [activeFilter, setActiveFilter] = useState<EffectFilter>('ascii');
-  const [byFilter, setByFilter] = useState<Record<EffectFilter, EffectSettings>>({
-    ascii: { ...RECOMMENDED_SETTINGS.ascii },
-    dither: { ...RECOMMENDED_SETTINGS.dither },
+const ASCII_WIPE_SETTINGS: EffectSettings = {
+  filter: 'ascii',
+  mask: 88,
+  palette: 'blue',
+  inkTone: 'shadows',
+  strength: 100,
+  size: 28,
+  spacing: 0,
+};
+
+function AsciiWipeCardSpecimen() {
+  const prefersReduced = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const active = hovered || pinned;
+
+  const target = useMotionValue(0);
+  const progress = useSpring(target, { stiffness: 120, damping: 20, mass: 0.9 });
+
+  useEffect(() => {
+    target.set(active ? 1 : 0);
+  }, [active, target]);
+
+  // Feathered left-to-right wipe mask: -24% -> 102%
+  const maskImage = useTransform(progress, (p) => {
+    const lead = -24 + p * 126;
+    const tail = lead + 24;
+    return `linear-gradient(90deg, #000 ${lead.toFixed(1)}%, transparent ${tail.toFixed(1)}%)`;
   });
 
-  const currentSettings = byFilter[activeFilter];
-
-  const handleChange = (patch: Partial<EffectSettings>) => {
-    setByFilter((prev) => ({
-      ...prev,
-      [activeFilter]: {
-        ...prev[activeFilter],
-        ...patch,
-        filter: activeFilter,
-      },
-    }));
-  };
-
-  const handleReset = () => {
-    setByFilter((prev) => ({
-      ...prev,
-      [activeFilter]: { ...RECOMMENDED_SETTINGS[activeFilter] },
-    }));
-  };
+  // Subtle traveling scanline right along the wipe frontier
+  const scanLeft = useTransform(progress, (p) => `${(-12 + p * 124).toFixed(1)}%`);
+  const scanOpacity = useTransform(progress, (p) => {
+    const edge = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI);
+    return Number((edge * 0.9).toFixed(3));
+  });
 
   return (
-    <div className="fx-showcase">
-      <EffectLayer
+    <button
+      type="button"
+      className="craft-specimen-wrap craft-wipe-wrap"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={() => setPinned((v) => !v)}
+      aria-pressed={active}
+      aria-label="Left-to-right ASCII Shader Wipe Card"
+    >
+      {/* Base Original Image */}
+      <img
         src={portraitImg}
-        alt="Ricon portrait with ASCII and Bayer ordered dither filter"
-        settings={currentSettings}
-        theme="dark"
-        className="fx-showcase-media"
+        alt="Ricon portrait"
+        className="craft-wipe-base"
       />
-      <EffectPanel
-        settings={currentSettings}
-        previewSrc={portraitImg}
-        onChange={handleChange}
-        onSwitchFilter={setActiveFilter}
-        onReset={handleReset}
-      />
-    </div>
+      <div className="craft-wipe-scrim" aria-hidden="true" />
+
+      {/* ASCII Effect Layer revealed via feathered L->R gradient mask */}
+      <motion.div
+        className="craft-wipe-reveal"
+        style={
+          prefersReduced
+            ? { opacity: active ? 1 : 0, transition: 'opacity 0.25s ease' }
+            : {
+                WebkitMaskImage: maskImage,
+                maskImage,
+              }
+        }
+      >
+        <EffectLayer
+          src={portraitImg}
+          alt=""
+          settings={ASCII_WIPE_SETTINGS}
+          theme="dark"
+          className="craft-wipe-fx"
+        />
+      </motion.div>
+
+      {/* Traveling blue scanline accent along wipe edge */}
+      {!prefersReduced && (
+        <motion.div
+          className="craft-wipe-scanline"
+          style={{ left: scanLeft, opacity: scanOpacity }}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="craft-face-copy">
+        <span className="craft-face-kicker">
+          {active ? 'ASCII Shader · Active' : 'Hover · Left → Right Wipe'}
+        </span>
+        <span className="craft-face-title">ASCII Wipe</span>
+      </div>
+    </button>
   );
 }
 
@@ -329,7 +371,7 @@ export function CraftPage() {
         <header className="craft-hero">
           <h1 className="craft-title">Interaction Craft</h1>
           <p className="craft-subtitle">
-            独立于作品集主线的动效与材质实验宫格——分别测试垂直翻转、水平镜面翻面、Z 轴多层景深与实时 ASCII / Bayer Dither 滤镜。
+            独立于作品集主线的动效与材质实验宫格——垂直翻转、水平镜面翻面、Z 轴多层景深与左至右 ASCII 渐变扫屏。
           </p>
         </header>
 
@@ -360,7 +402,7 @@ export function CraftPage() {
             </div>
           </section>
 
-          <section className="craft-cell craft-cell-wide">
+          <section className="craft-cell">
             <div className="craft-stage">
               <ZDepthStackSpecimen />
             </div>
@@ -373,16 +415,16 @@ export function CraftPage() {
             </div>
           </section>
 
-          <section className="craft-cell craft-cell-wide">
-            <div className="craft-stage craft-stage-fx">
-              <AsciiDitherSpecimen />
+          <section className="craft-cell">
+            <div className="craft-stage">
+              <AsciiWipeCardSpecimen />
             </div>
             <div className="craft-meta">
               <div className="craft-meta-left">
                 <span className="craft-num">04</span>
-                <span className="craft-name">ASCII / Ordered Dither</span>
+                <span className="craft-name">ASCII Shader Wipe</span>
               </div>
-              <span className="craft-spec">Canvas 2D · Bayer 4×4 · live controls</span>
+              <span className="craft-spec">L → R gradient mask · ASCII</span>
             </div>
           </section>
         </main>
