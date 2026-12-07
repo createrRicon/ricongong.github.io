@@ -80,6 +80,7 @@ export function AirtableLogo() {
 export function FigmaCommentPin({
   pin,
   isOpen,
+  isRead = false,
   onToggle,
   onClose,
   preferLeft = false,
@@ -90,6 +91,7 @@ export function FigmaCommentPin({
 }: {
   pin: CommentPin;
   isOpen: boolean;
+  isRead?: boolean;
   onToggle: () => void;
   onClose?: () => void;
   preferLeft?: boolean;
@@ -99,6 +101,8 @@ export function FigmaCommentPin({
   onNext?: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const isPreview = hovered && !isOpen;
+  const isUnread = !isRead && !isOpen;
 
   const initialPlacement: Placement =
     preferLeft || pin.xPercent > 58 ? 'left-start' : 'right-start';
@@ -135,6 +139,21 @@ export function FigmaCommentPin({
   const expandLeft = preferLeft || pin.xPercent > 62;
   const isLeftSide = placement.startsWith('left');
 
+  const springTransition = {
+    type: 'spring' as const,
+    stiffness: 460,
+    damping: 36,
+    mass: 0.85,
+  };
+
+  const targetBorderRadius = isPreview
+    ? expandLeft
+      ? '18px 18px 2px 18px'
+      : '18px 18px 18px 2px'
+    : expandLeft
+      ? '16px 16px 2px 16px'
+      : '16px 16px 16px 2px';
+
   return (
     <div
       className={`figma-pin-anchor ${isOpen ? 'is-open' : ''} ${
@@ -144,12 +163,20 @@ export function FigmaCommentPin({
     >
       <motion.button
         ref={refs.setReference}
-        layout
         type="button"
         className={`figma-pin-trigger ${isOpen ? 'is-open' : ''} ${
-          hovered && !isOpen ? 'is-preview' : ''
-        } ${expandLeft ? 'expand-left' : ''}`}
-        transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+          isUnread ? 'is-unread' : ''
+        } ${isPreview ? 'is-preview' : ''} ${expandLeft ? 'expand-left' : ''}`}
+        initial={false}
+        animate={{
+          height: isPreview ? 54 : 32,
+          paddingTop: isPreview ? 9 : 2,
+          paddingBottom: isPreview ? 9 : 2,
+          paddingLeft: isPreview ? (expandLeft ? 16 : 10) : 2,
+          paddingRight: isPreview ? (expandLeft ? 10 : 16) : 2,
+          borderRadius: targetBorderRadius,
+        }}
+        transition={springTransition}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
@@ -164,32 +191,29 @@ export function FigmaCommentPin({
         aria-expanded={isOpen}
         aria-label={`查看批注 ${pin.num}：${pin.title}`}
       >
-        <motion.span layout="position" className="figma-pin-avatar">
-          R
-        </motion.span>
-        <AnimatePresence initial={false}>
-          {hovered && !isOpen && (
-            <motion.span
-              className="figma-pin-preview"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 36 }}
-            >
-              <span className="figma-pin-preview-inner">
-                <span className="figma-pin-preview-meta">
-                  <strong className="figma-pin-preview-author">Ricon Gong</strong>
-                  <span className="figma-pin-preview-time">
-                    {typeof index === 'number' && typeof total === 'number'
-                      ? `#${index + 1}/${total}`
-                      : '设计笔记'}
-                  </span>
-                </span>
-                <span className="figma-pin-preview-title">{pin.title}</span>
+        <span className="figma-pin-avatar">R</span>
+        <motion.span
+          className="figma-pin-preview"
+          initial={false}
+          animate={{
+            width: isPreview ? 'auto' : 0,
+            opacity: isPreview ? 1 : 0,
+          }}
+          transition={springTransition}
+          aria-hidden={!isPreview}
+        >
+          <span className="figma-pin-preview-inner">
+            <span className="figma-pin-preview-meta">
+              <strong className="figma-pin-preview-author">Ricon Gong</strong>
+              <span className="figma-pin-preview-time">
+                {typeof index === 'number' && typeof total === 'number'
+                  ? `#${index + 1}/${total}`
+                  : '设计笔记'}
               </span>
-            </motion.span>
-          )}
-        </AnimatePresence>
+            </span>
+            <span className="figma-pin-preview-title">{pin.title}</span>
+          </span>
+        </motion.span>
       </motion.button>
 
       <FloatingPortal>
@@ -281,6 +305,14 @@ export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
   const [activeTabId, setActiveTabId] = useState<CompetitorTabData['id']>(tabs[0].id);
   const currentTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
   const [openPinId, setOpenPinId] = useState<string | null>(null);
+  const [readPins, setReadPins] = useState<Record<string, boolean>>({});
+
+  const openAndMarkRead = (pinId: string | null) => {
+    setOpenPinId(pinId);
+    if (pinId) {
+      setReadPins((prev) => (prev[pinId] ? prev : { ...prev, [pinId]: true }));
+    }
+  };
 
   const handleSwitchTab = (tab: CompetitorTabData) => {
     setActiveTabId(tab.id);
@@ -330,20 +362,21 @@ export function CompetitorTabs({ tabs }: CompetitorTabsProps) {
                   key={pin.id}
                   pin={pin}
                   isOpen={openPinId === pin.id}
+                  isRead={Boolean(readPins[pin.id])}
                   index={pIdx}
                   total={screen.pins.length}
                   onToggle={() =>
-                    setOpenPinId((prev) => (prev === pin.id ? null : pin.id))
+                    openAndMarkRead(openPinId === pin.id ? null : pin.id)
                   }
                   onClose={() => setOpenPinId(null)}
                   onPrev={() => {
                     const prevPin =
                       screen.pins[(pIdx - 1 + screen.pins.length) % screen.pins.length];
-                    setOpenPinId(prevPin.id);
+                    openAndMarkRead(prevPin.id);
                   }}
                   onNext={() => {
                     const nextPin = screen.pins[(pIdx + 1) % screen.pins.length];
-                    setOpenPinId(nextPin.id);
+                    openAndMarkRead(nextPin.id);
                   }}
                 />
               ))}

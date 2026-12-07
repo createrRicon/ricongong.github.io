@@ -110,6 +110,14 @@ export function AiAgentSandbox() {
   const [expanded, setExpanded] = useState(false);
   const [showPins, setShowPins] = useState(true);
   const [openPinId, setOpenPinId] = useState<string | null>(null);
+  const [readPins, setReadPins] = useState<Record<string, boolean>>({});
+
+  const openAndMarkRead = (pinId: string | null) => {
+    setOpenPinId(pinId);
+    if (pinId) {
+      setReadPins((prev) => (prev[pinId] ? prev : { ...prev, [pinId]: true }));
+    }
+  };
 
   // Interactive states
   const [promptTab, setPromptTab] = useState<PromptTab>('推荐');
@@ -557,19 +565,20 @@ export function AiAgentSandbox() {
                 pin={pin}
                 preferLeft={!expanded}
                 isOpen={openPinId === pin.id}
+                isRead={Boolean(readPins[pin.id])}
                 index={pIdx}
                 total={list.length}
                 onToggle={() =>
-                  setOpenPinId((prev) => (prev === pin.id ? null : pin.id))
+                  openAndMarkRead(openPinId === pin.id ? null : pin.id)
                 }
                 onClose={() => setOpenPinId(null)}
                 onPrev={() => {
                   const prevPin = list[(pIdx - 1 + list.length) % list.length];
-                  setOpenPinId(prevPin.id);
+                  openAndMarkRead(prevPin.id);
                 }}
                 onNext={() => {
                   const nextPin = list[(pIdx + 1) % list.length];
-                  setOpenPinId(nextPin.id);
+                  openAndMarkRead(nextPin.id);
                 }}
               />
             ))}
