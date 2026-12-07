@@ -549,13 +549,16 @@ function AsciiWipeCardSpecimen() {
 }
 
 /* ============================================================================
-   05. Shatter & Reassemble Card (12-shard airtight triangulation + magnetic snap)
+   05. Gravity Shatter & Reassemble Card
+   Resting: solid deep-navy #00007d cover.
+   Hover: cover shatters into 12 shards that tumble down to the floor and vanish,
+   revealing the vivid Résumé card underneath. Leave: shards fly back up & snap shut.
    ============================================================================ */
 interface ShardDef {
   id: number;
   clip: string;
   tx: number;
-  ty: number;
+  fallY: number;
   rz: number;
   rx: number;
   ry: number;
@@ -563,40 +566,25 @@ interface ShardDef {
 }
 
 const SHARDS: ShardDef[] = [
-  { id: 1, clip: 'polygon(0% 0%, 48% 0%, 30% 34%)', tx: -28, ty: -24, rz: -11, rx: 14, ry: -12, delay: 0.01 },
-  { id: 2, clip: 'polygon(48% 0%, 100% 0%, 66% 30%)', tx: 26, ty: -26, rz: 10, rx: 16, ry: 12, delay: 0.03 },
-  { id: 3, clip: 'polygon(48% 0%, 66% 30%, 30% 34%)', tx: -2, ty: -20, rz: 6, rx: 18, ry: -6, delay: 0.0 },
-  { id: 4, clip: 'polygon(0% 0%, 30% 34%, 0% 56%)', tx: -36, ty: -6, rz: -14, rx: -8, ry: -18, delay: 0.04 },
-  { id: 5, clip: 'polygon(100% 0%, 100% 46%, 66% 30%)', tx: 36, ty: -8, rz: 13, rx: -10, ry: 18, delay: 0.02 },
-  { id: 6, clip: 'polygon(30% 34%, 66% 30%, 52% 68%)', tx: 4, ty: -4, rz: -7, rx: 12, ry: 10, delay: 0.0 },
-  { id: 7, clip: 'polygon(0% 56%, 30% 34%, 52% 68%)', tx: -26, ty: 10, rz: 9, rx: -14, ry: -12, delay: 0.03 },
-  { id: 8, clip: 'polygon(66% 30%, 100% 46%, 52% 68%)', tx: 28, ty: 8, rz: -10, rx: -12, ry: 14, delay: 0.02 },
-  { id: 9, clip: 'polygon(0% 56%, 52% 68%, 0% 100%)', tx: -32, ty: 24, rz: -12, rx: -16, ry: -14, delay: 0.05 },
-  { id: 10, clip: 'polygon(0% 100%, 52% 68%, 54% 100%)', tx: -10, ty: 30, rz: 8, rx: -18, ry: -4, delay: 0.03 },
-  { id: 11, clip: 'polygon(52% 68%, 100% 46%, 100% 100%)', tx: 34, ty: 22, rz: 12, rx: -14, ry: 16, delay: 0.04 },
-  { id: 12, clip: 'polygon(52% 68%, 100% 100%, 54% 100%)', tx: 14, ty: 28, rz: -9, rx: -18, ry: 8, delay: 0.02 },
+  { id: 1, clip: 'polygon(0% 0%, 48% 0%, 30% 34%)', tx: -34, fallY: 138, rz: -38, rx: 48, ry: -26, delay: 0.06 },
+  { id: 2, clip: 'polygon(48% 0%, 100% 0%, 66% 30%)', tx: 36, fallY: 146, rz: 42, rx: 52, ry: 28, delay: 0.07 },
+  { id: 3, clip: 'polygon(48% 0%, 66% 30%, 30% 34%)', tx: -6, fallY: 152, rz: 26, rx: 58, ry: -14, delay: 0.05 },
+  { id: 4, clip: 'polygon(0% 0%, 30% 34%, 0% 56%)', tx: -44, fallY: 128, rz: -48, rx: 34, ry: -36, delay: 0.04 },
+  { id: 5, clip: 'polygon(100% 0%, 100% 46%, 66% 30%)', tx: 46, fallY: 132, rz: 46, rx: 38, ry: 34, delay: 0.045 },
+  { id: 6, clip: 'polygon(30% 34%, 66% 30%, 52% 68%)', tx: 8, fallY: 142, rz: -32, rx: 44, ry: 22, delay: 0.03 },
+  { id: 7, clip: 'polygon(0% 56%, 30% 34%, 52% 68%)', tx: -30, fallY: 122, rz: 36, rx: 40, ry: -24, delay: 0.025 },
+  { id: 8, clip: 'polygon(66% 30%, 100% 46%, 52% 68%)', tx: 32, fallY: 126, rz: -34, rx: 42, ry: 26, delay: 0.02 },
+  { id: 9, clip: 'polygon(0% 56%, 52% 68%, 0% 100%)', tx: -38, fallY: 112, rz: -44, rx: 36, ry: -28, delay: 0.01 },
+  { id: 10, clip: 'polygon(0% 100%, 52% 68%, 54% 100%)', tx: -12, fallY: 118, rz: 28, rx: 46, ry: -12, delay: 0.0 },
+  { id: 11, clip: 'polygon(52% 68%, 100% 46%, 100% 100%)', tx: 40, fallY: 110, rz: 40, rx: 38, ry: 30, delay: 0.008 },
+  { id: 12, clip: 'polygon(52% 68%, 100% 100%, 54% 100%)', tx: 16, fallY: 116, rz: -30, rx: 48, ry: 16, delay: 0.0 },
 ];
 
 function ShatterCardSpecimen() {
   const prefersReduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
-  const [pulseShatter, setPulseShatter] = useState(false);
-  const timerRef = useRef<number | null>(null);
-  const shattered = hovered || pulseShatter;
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const triggerPulse = () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    setPulseShatter(true);
-    timerRef.current = window.setTimeout(() => {
-      setPulseShatter(false);
-    }, 520);
-  };
+  const [pinned, setPinned] = useState(false);
+  const shattered = hovered || pinned;
 
   return (
     <button
@@ -604,38 +592,45 @@ function ShatterCardSpecimen() {
       className="craft-specimen-wrap craft-shatter-wrap"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onClick={triggerPulse}
+      onClick={() => setPinned((v) => !v)}
       aria-pressed={shattered}
-      aria-label="Shatter and Reassemble Card"
+      aria-label="Gravity Shatter and Reassemble Card"
     >
-      {/* Underlying fracture glow revealed when shards separate */}
+      {/* Revealed Content Underneath (vivid Résumé card) */}
       <motion.div
-        className="craft-shatter-core"
+        className="craft-shatter-revealed"
         animate={{
-          opacity: shattered ? 1 : 0,
-          scale: shattered ? 1 : 0.86,
+          scale: shattered ? 1 : 0.96,
+          filter: shattered ? 'brightness(1)' : 'brightness(0.75)',
         }}
-        transition={{ duration: 0.25 }}
-        aria-hidden="true"
+        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
       >
-        <span className="craft-shatter-core-label">REASSEMBLE ON RELEASE</span>
-      </motion.div>
-
-      {/* Seamless intact surface at rest to prevent 0.5px clip-path hairline seams */}
-      <motion.div
-        className="craft-shard-surface craft-shatter-intact"
-        animate={{ opacity: shattered ? 0 : 1 }}
-        transition={{ duration: shattered ? 0.04 : 0.16, delay: shattered ? 0 : 0.22 }}
-        aria-hidden="true"
-      >
-        <img src={resumeDocIcon} alt="" className="craft-shatter-icon" />
+        <img
+          src={resumeDocIcon}
+          alt=""
+          aria-hidden="true"
+          className="craft-shatter-icon"
+        />
         <div className="craft-face-copy">
-          <span className="craft-face-kicker">Hover · Shatter / Snap</span>
+          <span className="craft-face-kicker">Side B · Revealed</span>
           <span className="craft-face-title">Résumé</span>
         </div>
       </motion.div>
 
-      {/* 12 airtight polygonal shards */}
+      {/* Seamless solid deep-navy cover at rest (prevents 0.5px clip-path seams) */}
+      <motion.div
+        className="craft-shard-cover craft-shatter-intact"
+        animate={{ opacity: shattered ? 0 : 1 }}
+        transition={{ duration: shattered ? 0.03 : 0.14, delay: shattered ? 0 : 0.28 }}
+        aria-hidden="true"
+      >
+        <div className="craft-face-copy">
+          <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
+          <span className="craft-face-title">Case 5</span>
+        </div>
+      </motion.div>
+
+      {/* 12 deep-navy shards that break, tumble to the floor & fade, then fly back up */}
       {SHARDS.map((shard) => (
         <motion.div
           key={shard.id}
@@ -645,11 +640,12 @@ function ShatterCardSpecimen() {
             shattered && !prefersReduced
               ? {
                   x: shard.tx,
-                  y: shard.ty,
+                  y: shard.fallY,
                   rotateZ: shard.rz,
                   rotateX: shard.rx,
                   rotateY: shard.ry,
-                  scale: 0.94,
+                  scale: 0.86,
+                  opacity: 0,
                 }
               : {
                   x: 0,
@@ -658,36 +654,38 @@ function ShatterCardSpecimen() {
                   rotateX: 0,
                   rotateY: 0,
                   scale: 1,
+                  opacity: prefersReduced && shattered ? 0 : 1,
                 }
           }
           transition={
             shattered
               ? {
-                  type: 'spring',
-                  stiffness: 220,
-                  damping: 18,
-                  mass: 0.85,
+                  duration: 0.44,
                   delay: shard.delay,
+                  ease: [0.42, 0, 0.9, 0.45],
+                  opacity: {
+                    duration: 0.28,
+                    delay: shard.delay + 0.16,
+                    ease: 'easeIn',
+                  },
                 }
               : {
                   type: 'spring',
-                  stiffness: 320,
+                  stiffness: 270,
                   damping: 24,
-                  mass: 0.9,
-                  delay: (0.05 - shard.delay) * 0.6,
+                  mass: 0.85,
+                  delay: (0.07 - shard.delay) * 0.7,
+                  opacity: {
+                    duration: 0.14,
+                    delay: (0.07 - shard.delay) * 0.4,
+                  },
                 }
           }
         >
-          <div className="craft-shard-surface">
-            <img
-              src={resumeDocIcon}
-              alt=""
-              aria-hidden="true"
-              className="craft-shatter-icon"
-            />
+          <div className="craft-shard-cover">
             <div className="craft-face-copy">
-              <span className="craft-face-kicker">Hover · Shatter / Snap</span>
-              <span className="craft-face-title">Résumé</span>
+              <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
+              <span className="craft-face-title">Case 5</span>
             </div>
           </div>
         </motion.div>
