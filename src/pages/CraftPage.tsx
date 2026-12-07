@@ -6,6 +6,7 @@ import aiAgentIcon from '../assets/icons/ai-agent.svg';
 import mobilePhoneIcon from '../assets/icons/mobile-phone.svg';
 import brandMonitorIcon from '../assets/icons/brand-monitor.svg';
 import resumeDocIcon from '../assets/icons/resume-doc.svg';
+import bannerBookIcon from '../assets/icons/banner-book.svg';
 import '../craft.css';
 
 /* ============================================================================
@@ -659,9 +660,8 @@ function buildCinemaShards(): { shards: VoronoiShard[]; chips: MicroChip[] } {
   };
 
   const CARD_H = 214;
-  // 3 tiny corner slivers (top-left, top-right, bottom-right) stay clinging to the rim
-  // (bottom-left drops so it never covers the revealed "Résumé" title)
-  const edgeIds = new Set([0, 1, 3]);
+  // All corner shards now drop cleanly (no clinging rim remnants)
+  const edgeIds = new Set<number>();
   // 4 small upper/side shards that hang for a beat before dropping late
   const delayedIds = new Set([4, 6, 7, 13]);
 
@@ -983,6 +983,155 @@ function ShatterCardSpecimen() {
 }
 
 /* ============================================================================
+   06. Vertical Weave Card (Deconstruct warp strips -> Interlace Side B)
+   12 vertical strips: even/odd alternate opposite Y directions with staggered
+   loom wave, pulling Side A apart while weaving Side B together.
+   ============================================================================ */
+const WEAVE_COLS = 12;
+const WEAVE_STRIPS = Array.from({ length: WEAVE_COLS }, (_, i) => {
+  const left = (i / WEAVE_COLS) * 100;
+  const right = ((i + 1) / WEAVE_COLS) * 100;
+  return {
+    id: i,
+    isEven: i % 2 === 0,
+    clip: `polygon(${left.toFixed(3)}% 0%, ${right.toFixed(3)}% 0%, ${right.toFixed(3)}% 100%, ${left.toFixed(3)}% 100%)`,
+    delay: Number((i * 0.022).toFixed(3)),
+  };
+});
+
+function VerticalWeaveSpecimen() {
+  const prefersReduced = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const woven = hovered || pinned;
+
+  return (
+    <button
+      type="button"
+      className="craft-specimen-wrap craft-weave-wrap"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onClick={() => setPinned((v) => !v)}
+      aria-pressed={woven}
+      aria-label="Vertical Weave Deconstruct and Interlace Card"
+    >
+      <div className="craft-weave-frame">
+        {/* Side A (Resting Deep Navy) 12 vertical warp strips — pull apart up/down on hover */}
+        {WEAVE_STRIPS.map((strip) => (
+          <motion.div
+            key={`a-${strip.id}`}
+            className="craft-weave-strip craft-weave-strip-a"
+            style={{ clipPath: strip.clip }}
+            animate={
+              woven && !prefersReduced
+                ? {
+                    y: strip.isEven ? '-112%' : '112%',
+                    opacity: 0,
+                  }
+                : {
+                    y: '0%',
+                    opacity: prefersReduced && woven ? 0 : 1,
+                  }
+            }
+            transition={{
+              type: 'spring',
+              stiffness: woven ? 190 : 230,
+              damping: woven ? 22 : 24,
+              mass: 0.9,
+              delay: woven ? strip.delay : (WEAVE_COLS - 1 - strip.id) * 0.018 + 0.06,
+              opacity: {
+                duration: woven ? 0.24 : 0.16,
+                delay: woven ? strip.delay + 0.12 : (WEAVE_COLS - 1 - strip.id) * 0.018 + 0.06,
+              },
+            }}
+          >
+            <div className="craft-weave-surface-a">
+              <div className="craft-face-copy">
+                <span className="craft-face-kicker">Hover · Vertical Weave</span>
+                <span className="craft-face-title">Case 6</span>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+
+        {/* Side B (Revealed Woven Magenta-Blue) 12 vertical warp strips — interlace from opposite ends */}
+        {WEAVE_STRIPS.map((strip) => (
+          <motion.div
+            key={`b-${strip.id}`}
+            className="craft-weave-strip craft-weave-strip-b"
+            style={{ clipPath: strip.clip }}
+            initial={false}
+            animate={
+              woven
+                ? {
+                    y: '0%',
+                    opacity: 1,
+                  }
+                : {
+                    y: prefersReduced ? '0%' : strip.isEven ? '112%' : '-112%',
+                    opacity: 0,
+                  }
+            }
+            transition={{
+              type: 'spring',
+              stiffness: woven ? 220 : 190,
+              damping: woven ? 23 : 22,
+              mass: 0.9,
+              delay: woven ? strip.delay + 0.07 : (WEAVE_COLS - 1 - strip.id) * 0.016,
+              opacity: {
+                duration: woven ? 0.18 : 0.2,
+                delay: woven ? strip.delay + 0.05 : (WEAVE_COLS - 1 - strip.id) * 0.016,
+              },
+            }}
+          >
+            <div className="craft-weave-surface-b">
+              <span className="craft-weave-sheen" aria-hidden="true" />
+              <img
+                src={bannerBookIcon}
+                alt=""
+                aria-hidden="true"
+                className="craft-weave-icon"
+              />
+              <div className="craft-face-copy">
+                <span className="craft-face-kicker">Side B · Interlaced</span>
+                <span className="craft-face-title">Intern</span>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+
+        {/* Seamless intact caps when settled to prevent 0.5px vertical strip seams */}
+        <motion.div
+          className="craft-weave-surface-a craft-weave-cap"
+          animate={{ opacity: woven ? 0 : 1 }}
+          transition={{ duration: woven ? 0.03 : 0.14, delay: woven ? 0 : 0.42 }}
+          aria-hidden="true"
+        >
+          <div className="craft-face-copy">
+            <span className="craft-face-kicker">Hover · Vertical Weave</span>
+            <span className="craft-face-title">Case 6</span>
+          </div>
+        </motion.div>
+
+        <motion.div
+          className="craft-weave-surface-b craft-weave-cap"
+          animate={{ opacity: woven ? 1 : 0 }}
+          transition={{ duration: woven ? 0.14 : 0.03, delay: woven ? 0.44 : 0 }}
+          aria-hidden="true"
+        >
+          <span className="craft-weave-sheen" />
+          <img src={bannerBookIcon} alt="" className="craft-weave-icon" />
+          <div className="craft-face-copy">
+            <span className="craft-face-kicker">Side B · Interlaced</span>
+            <span className="craft-face-title">Intern</span>
+          </div>
+        </motion.div>
+      </div>
+    </button>
+  );
+}
+
+/* ============================================================================
    Main /craft Page
    ============================================================================ */
 export function CraftPage() {
@@ -993,13 +1142,13 @@ export function CraftPage() {
           <Link to="/" className="craft-back">
             ← Ricon Portfolio
           </Link>
-          <span className="craft-nav-tag">Craft · 05 Experiments</span>
+          <span className="craft-nav-tag">Craft · 06 Experiments</span>
         </nav>
 
         <header className="craft-hero">
           <h1 className="craft-title">Interaction Craft</h1>
           <p className="craft-subtitle">
-            独立于作品集主线的动效与材质实验宫格——垂直翻转、水平镜面翻面、凹陷景深视窗、动态 ASCII 扫屏与碎片重组。
+            独立于作品集主线的动效与材质实验宫格——垂直翻转、水平镜面翻面、凹陷景深视窗、动态 ASCII 扫屏、径向碎裂重组与垂直编织。
           </p>
         </header>
 
@@ -1056,8 +1205,8 @@ export function CraftPage() {
             </div>
           </section>
 
-          <section className="craft-cell craft-cell-wide">
-            <div className="craft-stage craft-stage-shatter">
+          <section className="craft-cell">
+            <div className="craft-stage">
               <ShatterCardSpecimen />
             </div>
             <div className="craft-meta">
@@ -1065,7 +1214,20 @@ export function CraftPage() {
                 <span className="craft-num">05</span>
                 <span className="craft-name">Shatter &amp; Reassemble</span>
               </div>
-              <span className="craft-spec">28 radial Voronoi shards · secondary burst · rim remnants</span>
+              <span className="craft-spec">28 radial Voronoi shards · secondary burst</span>
+            </div>
+          </section>
+
+          <section className="craft-cell">
+            <div className="craft-stage">
+              <VerticalWeaveSpecimen />
+            </div>
+            <div className="craft-meta">
+              <div className="craft-meta-left">
+                <span className="craft-num">06</span>
+                <span className="craft-name">Vertical Weave</span>
+              </div>
+              <span className="craft-spec">12-strip unweave · vertical interlace</span>
             </div>
           </section>
         </main>
