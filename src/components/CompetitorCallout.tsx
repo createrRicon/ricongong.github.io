@@ -142,12 +142,14 @@ export function FigmaCommentPin({
       } ${expandLeft ? 'expand-left' : ''}`}
       style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
     >
-      <button
+      <motion.button
         ref={refs.setReference}
+        layout
         type="button"
         className={`figma-pin-trigger ${isOpen ? 'is-open' : ''} ${
           hovered && !isOpen ? 'is-preview' : ''
         } ${expandLeft ? 'expand-left' : ''}`}
+        transition={{ type: 'spring', stiffness: 520, damping: 38 }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
@@ -162,7 +164,9 @@ export function FigmaCommentPin({
         aria-expanded={isOpen}
         aria-label={`查看批注 ${pin.num}：${pin.title}`}
       >
-        <span className="figma-pin-avatar">R</span>
+        <motion.span layout="position" className="figma-pin-avatar">
+          R
+        </motion.span>
         <AnimatePresence initial={false}>
           {hovered && !isOpen && (
             <motion.span
@@ -170,13 +174,23 @@ export function FigmaCommentPin({
               initial={{ opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: 'auto' }}
               exit={{ opacity: 0, width: 0 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 36 }}
             >
-              <span className="figma-pin-preview-title">{pin.title}</span>
+              <span className="figma-pin-preview-inner">
+                <span className="figma-pin-preview-meta">
+                  <strong className="figma-pin-preview-author">Ricon Gong</strong>
+                  <span className="figma-pin-preview-time">
+                    {typeof index === 'number' && typeof total === 'number'
+                      ? `#${index + 1}/${total}`
+                      : '设计笔记'}
+                  </span>
+                </span>
+                <span className="figma-pin-preview-title">{pin.title}</span>
+              </span>
             </motion.span>
           )}
         </AnimatePresence>
-      </button>
+      </motion.button>
 
       <FloatingPortal>
         <AnimatePresence>
@@ -191,22 +205,19 @@ export function FigmaCommentPin({
                 style={{
                   transformOrigin: isLeftSide ? 'top right' : 'top left',
                 }}
-                initial={{ opacity: 0, scale: 0.92, y: 4 }}
+                initial={{ opacity: 0, scale: 0.94, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 2 }}
-                transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                exit={{ opacity: 0, scale: 0.95, y: 2 }}
+                transition={{ type: 'spring', stiffness: 480, damping: 34 }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="figma-comment-head">
-                  <span className="figma-comment-avatar">R</span>
-                  <div className="figma-comment-meta">
-                    <span className="figma-comment-author">Ricon</span>
-                    {typeof index === 'number' && typeof total === 'number' && total > 1 && (
-                      <span className="figma-comment-count">
-                        {index + 1} / {total}
-                      </span>
-                    )}
-                  </div>
+                <div className="figma-comment-topbar">
+                  <span className="figma-comment-label">Comment</span>
+                  {typeof index === 'number' && typeof total === 'number' && total > 1 && (
+                    <span className="figma-comment-count">
+                      {index + 1} / {total}
+                    </span>
+                  )}
                   <div className="figma-comment-tools">
                     {onPrev && onNext && total && total > 1 && (
                       <>
@@ -237,12 +248,26 @@ export function FigmaCommentPin({
                       aria-label="关闭评论"
                       title="关闭 (Esc)"
                     >
-                      ✕
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path
+                          d="M2.25 2.25L9.75 9.75M9.75 2.25L2.25 9.75"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          strokeLinecap="round"
+                        />
+                      </svg>
                     </button>
                   </div>
                 </div>
-                <div className="figma-comment-title">{pin.title}</div>
-                <p className="figma-comment-body">{pin.text}</p>
+
+                <div className="figma-comment-thread">
+                  <div className="figma-comment-head">
+                    <span className="figma-comment-avatar">R</span>
+                    <span className="figma-comment-author">Ricon Gong</span>
+                    <span className="figma-comment-subtitle">{pin.title}</span>
+                  </div>
+                  <p className="figma-comment-body">{pin.text}</p>
+                </div>
               </motion.div>
             </div>
           )}
