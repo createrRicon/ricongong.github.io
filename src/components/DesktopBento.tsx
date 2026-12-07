@@ -1,6 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { PORTFOLIO_CARDS, SITE_META, type CardId } from '../data/portfolio';
 import { InternSpheres } from './InternSpheres';
 
@@ -51,12 +58,6 @@ function getLayout(hovered: HoverState): Record<CardId | 'banner', Rect> {
         mobile: { left: 380, top: 0, width: 288, height: 429 },
         banner: { left: 684, top: 278, width: 516, height: 151 },
       };
-    case 'code':
-      return {
-        ...base,
-        code: { left: 684, top: 0, width: 516, height: 429 },
-        banner: { left: 380, top: 278, width: 288, height: 151 },
-      };
     case 'brand':
       return {
         ...base,
@@ -68,12 +69,127 @@ function getLayout(hovered: HoverState): Record<CardId | 'banner', Rect> {
   }
 }
 
+function CodeBlockFlipCard({
+  rect,
+  isFlipped,
+  onEnter,
+  onLeave,
+  onNavigate,
+}: {
+  rect: Rect;
+  isFlipped: boolean;
+  onEnter: () => void;
+  onLeave: () => void;
+  onNavigate: () => void;
+}) {
+  const prefersReduced = useReducedMotion();
+  const targetAngle = useMotionValue(0);
+  const rotateX = useSpring(targetAngle, {
+    stiffness: 175,
+    damping: 14,
+    mass: 1.05,
+  });
+
+  useEffect(() => {
+    targetAngle.set(isFlipped ? -180 : 0);
+  }, [isFlipped, targetAngle]);
+
+  // Physical 9px card thickness edge & drop shadow peak during 3D tilt and settle flat at 0° / -180°
+  const frontShadow = useTransform(rotateX, (deg) => {
+    const tilt = Math.min(1, Math.abs(Math.sin((deg * Math.PI) / 180)) * 1.45);
+    const edge = (tilt * 9).toFixed(2);
+    const blur = (tilt * 20).toFixed(1);
+    const dropY = (tilt * 15).toFixed(1);
+    const alpha = (tilt * 0.28).toFixed(3);
+    return `0 ${dropY}px ${blur}px -3px rgba(0, 0, 125, ${alpha}), 0 ${edge}px 0 0 #05053f`;
+  });
+
+  const backShadow = useTransform(rotateX, (deg) => {
+    const tilt = Math.min(1, Math.abs(Math.sin((deg * Math.PI) / 180)) * 1.45);
+    const edge = (tilt * 9).toFixed(2);
+    const blur = (tilt * 20).toFixed(1);
+    const dropY = (tilt * 15).toFixed(1);
+    const alpha = (tilt * 0.28).toFixed(3);
+    return `0 ${dropY}px ${blur}px -3px rgba(97, 36, 15, ${alpha}), 0 ${edge}px 0 0 #b03811`;
+  });
+
+  const card = PORTFOLIO_CARDS.code;
+
+  return (
+    <a
+      href={card.to ?? card.href}
+      className="bento-flip-shell"
+      style={{
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        zIndex: isFlipped ? 8 : 2,
+      }}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onFocus={onEnter}
+      onBlur={onLeave}
+      onClick={(e) => {
+        if (card.to) {
+          e.preventDefault();
+          onNavigate();
+        }
+      }}
+      aria-label="Case 2 — Code Block"
+    >
+      <motion.div
+        className="bento-flip-inner"
+        style={{
+          rotateX: prefersReduced ? 0 : rotateX,
+        }}
+      >
+        {/* Front Face (Resting): Deep Navy #00007d "Case 2" */}
+        <motion.div
+          className="bento-flip-face bento-flip-front"
+          style={{
+            boxShadow: prefersReduced ? undefined : frontShadow,
+            opacity: prefersReduced && isFlipped ? 0 : 1,
+          }}
+        >
+          <div className="bento-flip-inset bento-flip-inset-front" aria-hidden="true" />
+          <div className="card-copy">
+            <span className="card-title">Case 2</span>
+          </div>
+        </motion.div>
+
+        {/* Back Face (Hover): Vivid Orange Gradient "Code Block" */}
+        <motion.div
+          className="bento-flip-face bento-flip-back"
+          style={{
+            background: card.background,
+            boxShadow: prefersReduced ? undefined : backShadow,
+            transform: prefersReduced ? 'none' : 'rotateX(180deg)',
+            opacity: prefersReduced ? (isFlipped ? 1 : 0) : 1,
+          }}
+        >
+          <div className="bento-flip-inset bento-flip-inset-back" aria-hidden="true" />
+          <img
+            src={codeBlockIcon}
+            alt=""
+            aria-hidden="true"
+            className="card-art bento-flip-code-art"
+          />
+          <div className="card-copy">
+            <span className="card-title">{card.title}</span>
+          </div>
+        </motion.div>
+      </motion.div>
+    </a>
+  );
+}
+
 export function DesktopBento() {
   const [hovered, setHovered] = useState<HoverState>(null);
   const navigate = useNavigate();
   const rects = getLayout(hovered);
 
-  const isBannerCompact = hovered === 'code';
+  const isBannerCompact = false;
   const isBannerNarrow = hovered === 'mobile' || hovered === 'brand';
 
   const renderCardWrapper = (id: CardId, children: ReactNode) => {
@@ -183,40 +299,16 @@ export function DesktopBento() {
         </>
       )}
 
-      {/* 3. Code Block */}
-      {renderCardWrapper(
-        'code',
-        <>
-          <motion.img
-            src={codeBlockIcon}
-            alt=""
-            aria-hidden="true"
-            className="card-art"
-            animate={{
-              width: hovered === 'code' ? 306 : 244,
-              right: hovered === 'code' ? 18 : 18,
-              top: hovered === 'code' ? 32 : 20,
-            }}
-            transition={SPRING}
-          />
-          <div className="card-copy">
-            <AnimatePresence initial={false}>
-              {hovered === 'code' && (
-                <motion.p
-                  className="card-desc"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 0.72, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.22 }}
-                >
-                  {PORTFOLIO_CARDS.code.description}
-                </motion.p>
-              )}
-            </AnimatePresence>
-            <span className="card-title">{PORTFOLIO_CARDS.code.title}</span>
-          </div>
-        </>
-      )}
+      {/* 3. Code Block (Figma 40000020:4044 3D X-axis flip: Case 2 -> Code Block) */}
+      <CodeBlockFlipCard
+        rect={rects.code}
+        isFlipped={hovered === 'code'}
+        onEnter={() => setHovered('code')}
+        onLeave={() => setHovered((prev) => (prev === 'code' ? null : prev))}
+        onNavigate={() => {
+          if (PORTFOLIO_CARDS.code.to) navigate(PORTFOLIO_CARDS.code.to);
+        }}
+      />
 
       {/* 4. Résumé */}
       {renderCardWrapper(

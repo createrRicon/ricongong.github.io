@@ -111,6 +111,72 @@ body {
   z-index: 10;
 }
 
+/* 3D Vertical Flip Card (Figma 40000020:4044) */
+.bento-flip-shell {
+  position: absolute;
+  display: block;
+  perspective: 660px;
+  text-decoration: none;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+}
+
+.bento-flip-shell:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: var(--radius-card);
+}
+
+.bento-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.bento-flip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.bento-flip-front {
+  background: #00007d;
+  transform: rotateX(0deg);
+}
+
+.bento-flip-back {
+  transform: rotateX(180deg);
+}
+
+.bento-flip-inset {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bento-flip-inset-front {
+  box-shadow: inset 0 1.2px 1.2px 0 rgba(151, 195, 244, 0.2);
+}
+
+.bento-flip-inset-back {
+  box-shadow: inset 0 1.2px 1.2px 0 rgba(255, 235, 189, 0.58);
+}
+
+.bento-flip-code-art {
+  width: 244px;
+  height: 206px;
+  left: 254px;
+  top: 20px;
+}
+
 .bento-banner {
   background: rgb(0, 0, 125);
   cursor: default;

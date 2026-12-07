@@ -224,69 +224,11 @@ interface LightboxImageProps {
 }
 
 export function ZoomableImage({ src, alt, className, caption }: LightboxImageProps) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
   return (
-    <>
-      <figure className="zoomable-figure">
-        <button
-          type="button"
-          className="zoomable-trigger"
-          onClick={() => setOpen(true)}
-          aria-label={`放大查看：${alt}`}
-        >
-          <img src={src} alt={alt} className={className} loading="lazy" />
-          <span className="zoom-hint" aria-hidden="true">
-            点击放大
-          </span>
-        </button>
-        {caption && <figcaption className="zoomable-caption">{caption}</figcaption>}
-      </figure>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="lightbox-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => setOpen(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={alt}
-          >
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setOpen(false)}
-              aria-label="关闭大图预览"
-            >
-              ✕
-            </button>
-            <motion.img
-              src={src}
-              alt={alt}
-              className="lightbox-img"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+    <figure className="zoomable-figure">
+      <img src={src} alt={alt} className={className} loading="lazy" />
+      {caption && <figcaption className="zoomable-caption">{caption}</figcaption>}
+    </figure>
   );
 }
 
