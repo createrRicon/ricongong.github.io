@@ -187,7 +187,9 @@
 }
 
 .craft-face-orange {
-  background: linear-gradient(90deg, #fa6f32 0%, #fb9337 76.93%);
+  background: linear-gradient(120deg, #fa6f32 0%, #fb9337 38%, #ff5e3a 70%, #fbad3c 100%);
+  background-size: 240% 240%;
+  animation: craft-gradient-flow 7s ease-in-out infinite alternate;
 }
 
 .craft-inset-light {
@@ -254,7 +256,9 @@
 }
 
 .craft-hflip-back {
-  background: linear-gradient(125deg, #7c5cff 0%, #1a6bff 54%, #2fd4b2 100%);
+  background: linear-gradient(125deg, #7c5cff 0%, #1a6bff 38%, #2fd4b2 72%, #8c52ff 100%);
+  background-size: 240% 240%;
+  animation: craft-gradient-flow 8s ease-in-out infinite alternate;
 }
 
 .craft-hflip-art {
@@ -311,13 +315,14 @@
 
 .craft-recess-glow {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: 260px;
+  height: 260px;
   right: 12px;
   top: -10px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(38, 139, 251, 0.32) 0%, transparent 70%);
-  filter: blur(16px);
+  background: radial-gradient(circle, rgba(38, 139, 251, 0.42) 0%, rgba(51, 225, 174, 0.16) 45%, transparent 72%);
+  filter: blur(18px);
+  animation: craft-orb-drift 9s ease-in-out infinite alternate;
 }
 
 .craft-recess-mid {
@@ -367,7 +372,92 @@
 .craft-wipe-brand-base {
   position: absolute;
   inset: 0;
-  background: linear-gradient(91deg, rgb(17, 135, 91) 0%, rgb(50, 186, 63) 100%);
+  background: linear-gradient(
+    115deg,
+    #0c7a53 0%,
+    #11875b 26%,
+    #32ba3f 54%,
+    #18a88c 80%,
+    #0e6f4a 100%
+  );
+  background-size: 260% 260%;
+  animation: craft-gradient-flow 7.5s ease-in-out infinite alternate;
+  overflow: hidden;
+}
+
+.craft-wipe-brand-base::before,
+.craft-wipe-brand-base::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(28px);
+  mix-blend-mode: screen;
+}
+
+.craft-wipe-brand-base::before {
+  width: 240px;
+  height: 240px;
+  left: -40px;
+  top: -60px;
+  background: radial-gradient(circle, rgba(104, 240, 148, 0.48) 0%, transparent 70%);
+  animation: craft-orb-drift 8s ease-in-out infinite alternate;
+}
+
+.craft-wipe-brand-base::after {
+  width: 220px;
+  height: 220px;
+  right: -30px;
+  bottom: -70px;
+  background: radial-gradient(circle, rgba(24, 196, 172, 0.45) 0%, transparent 70%);
+  animation: craft-orb-drift-alt 9.5s ease-in-out infinite alternate;
+}
+
+@keyframes craft-gradient-flow {
+  0% {
+    background-position: 0% 30%;
+  }
+  50% {
+    background-position: 100% 70%;
+  }
+  100% {
+    background-position: 25% 100%;
+  }
+}
+
+@keyframes craft-orb-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(90px, 34px, 0) scale(1.14);
+  }
+  100% {
+    transform: translate3d(36px, 68px, 0) scale(0.96);
+  }
+}
+
+@keyframes craft-orb-drift-alt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-84px, -32px, 0) scale(1.18);
+  }
+  100% {
+    transform: translate3d(-30px, -60px, 0) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-face-orange,
+  .craft-hflip-back,
+  .craft-recess-glow,
+  .craft-wipe-brand-base,
+  .craft-wipe-brand-base::before,
+  .craft-wipe-brand-base::after {
+    animation: none;
+  }
 }
 
 .craft-wipe-icon {
