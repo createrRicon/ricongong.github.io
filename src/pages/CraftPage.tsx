@@ -180,28 +180,43 @@ function HorizontalFlipSpecimen() {
 }
 
 /* ============================================================================
-   03. Z-Depth Parallax Stack (Multi-layer translateZ separation on hover)
+   03. Z-Depth Recess (Inward sunken shadow-box cavity, opposite of floating)
    ============================================================================ */
-function ZDepthStackSpecimen() {
+function ZDepthRecessSpecimen() {
   const prefersReduced = useReducedMotion();
-  const [active, setActive] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const active = hovered || pinned;
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const rotateX = useSpring(rawX, { stiffness: 200, damping: 22 });
-  const rotateY = useSpring(rawY, { stiffness: 200, damping: 22 });
+  const px = useSpring(rawX, { stiffness: 190, damping: 24 });
+  const py = useSpring(rawY, { stiffness: 190, damping: 24 });
+
+  // Window-box parallax: deeper layers shift opposite to viewing angle as if peering into a cavity
+  const floorX = useTransform(px, (v) => v * -26);
+  const floorY = useTransform(py, (v) => v * -20);
+  const midX = useTransform(px, (v) => v * -14);
+  const midY = useTransform(py, (v) => v * -11);
+  const tiltX = useTransform(py, (v) => v * 9);
+  const tiltY = useTransform(px, (v) => v * -11);
+
+  // Dynamic inner wall cast shadow shifts with cursor to reinforce recessed cavity depth
+  const cavityShadow = useTransform([px, py], ([x, y]: number[]) => {
+    const sx = (-x * 16).toFixed(1);
+    const sy = (10 - y * 14).toFixed(1);
+    return `inset ${sx}px ${sy}px 30px rgba(0, 0, 0, 0.88), inset 0 2px 6px rgba(0, 0, 0, 0.72), inset 0 -1px 0 rgba(255, 255, 255, 0.14)`;
+  });
 
   const handleMove = (e: MouseEvent<HTMLButtonElement>) => {
     if (prefersReduced) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rawX.set(-py * 24);
-    rawY.set(px * 26);
+    rawX.set((e.clientX - rect.left) / rect.width - 0.5);
+    rawY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
   const reset = () => {
-    setActive(false);
+    setHovered(false);
     rawX.set(0);
     rawY.set(0);
   };
@@ -209,47 +224,81 @@ function ZDepthStackSpecimen() {
   return (
     <button
       type="button"
-      className="craft-specimen-wrap craft-zstack-wrap"
-      onMouseEnter={() => setActive(true)}
+      className="craft-specimen-wrap craft-recess-wrap"
+      onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMove}
       onMouseLeave={reset}
-      onClick={() => setActive((v) => !v)}
+      onClick={() => setPinned((v) => !v)}
       aria-pressed={active}
-      aria-label="Z-Depth Parallax Stack Specimen"
+      aria-label="Inward Recessed 3D Depth Specimen"
     >
       <motion.div
-        className="craft-zstack-stage"
-        style={{
-          rotateX: prefersReduced ? 0 : rotateX,
-          rotateY: prefersReduced ? 0 : rotateY,
+        className="craft-recess-shell"
+        animate={{
+          scale: active && !prefersReduced ? 0.985 : 1,
         }}
+        style={{
+          rotateX: prefersReduced ? 0 : tiltX,
+          rotateY: prefersReduced ? 0 : tiltY,
+        }}
+        transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       >
-        <div className="craft-z-layer craft-z-base" />
-
+        {/* Deepest Sunken Floor (z < 0): dark navy perspective grid */}
         <motion.div
-          className="craft-z-layer craft-z-mid"
+          className="craft-recess-floor"
           animate={{
-            z: active && !prefersReduced ? 36 : 0,
-            boxShadow: active
-              ? '0 20px 34px rgba(0, 0, 0, 0.42)'
-              : '0 4px 10px rgba(0, 0, 0, 0.15)',
+            scale: active && !prefersReduced ? 0.9 : 1,
           }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+          style={{
+            x: prefersReduced ? 0 : floorX,
+            y: prefersReduced ? 0 : floorY,
+          }}
+          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
         >
-          <img src={mobilePhoneIcon} alt="" aria-hidden="true" className="craft-z-mid-art" />
+          <div className="craft-recess-grid" aria-hidden="true" />
+          <div className="craft-recess-glow" aria-hidden="true" />
         </motion.div>
 
+        {/* Mid-Depth Sunken Layer: Mobile icon recessed inside the cavity */}
         <motion.div
-          className="craft-z-layer craft-z-top"
-          animate={{ z: active && !prefersReduced ? 74 : 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+          className="craft-recess-mid"
+          animate={{
+            scale: active && !prefersReduced ? 0.93 : 1,
+          }}
+          style={{
+            x: prefersReduced ? 0 : midX,
+            y: prefersReduced ? 0 : midY,
+          }}
+          transition={{ type: 'spring', stiffness: 230, damping: 24 }}
         >
-          <span className="craft-z-pill">Z-AXIS · 3 LAYERS</span>
-          <div className="craft-z-copy">
-            <span className="craft-face-kicker">Track 03 · Spatial</span>
+          <img
+            src={mobilePhoneIcon}
+            alt=""
+            aria-hidden="true"
+            className="craft-recess-art"
+          />
+          <div className="craft-recess-copy">
+            <span className="craft-face-kicker">
+              {active ? 'Sunken Cavity · -48px Z' : 'Hover · Recessed Depth'}
+            </span>
             <span className="craft-face-title">Mobile</span>
           </div>
         </motion.div>
+
+        {/* Top Cutout Aperture Bezel: casts deep inner shadow over sunken layers */}
+        <motion.div
+          className="craft-recess-bezel"
+          style={{
+            boxShadow: prefersReduced
+              ? 'inset 0 12px 28px rgba(0, 0, 0, 0.86), inset 0 -1px 0 rgba(255, 255, 255, 0.14)'
+              : cavityShadow,
+          }}
+          animate={{
+            opacity: active ? 1 : 0.72,
+          }}
+          transition={{ duration: 0.2 }}
+          aria-hidden="true"
+        />
       </motion.div>
     </button>
   );
@@ -547,14 +596,14 @@ export function CraftPage() {
 
           <section className="craft-cell">
             <div className="craft-stage">
-              <ZDepthStackSpecimen />
+              <ZDepthRecessSpecimen />
             </div>
             <div className="craft-meta">
               <div className="craft-meta-left">
                 <span className="craft-num">03</span>
-                <span className="craft-name">Z-Depth Stack</span>
+                <span className="craft-name">Z-Depth Recess</span>
               </div>
-              <span className="craft-spec">translateZ · 3-layer parallax</span>
+              <span className="craft-spec">inward cavity · inset shadow · parallax</span>
             </div>
           </section>
 
