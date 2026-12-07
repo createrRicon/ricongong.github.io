@@ -549,17 +549,23 @@ function AsciiWipeCardSpecimen() {
 }
 
 /* ============================================================================
-   05. Gravity Shatter & Reassemble Card (Irregular Voronoi 3D Thick Shards)
-   Resting: solid deep-navy #00007d cover.
-   Hover: fractures into 16 irregular Voronoi shards with 6px 3D extruded thickness,
-   tumbles down to bounce & rest briefly on the container floor, then dissolves.
-   Leave: shards fly back up and magnetically snap shut.
+   05. Cinema Shatter & Reassemble Card
+   - 28 irregular Voronoi shards with 3D thickness
+   - Radial fracture wave from center (44%, 48%) outward
+   - Main shards drop right onto the card's bottom baseline, triggering secondary
+     impact splinters along the bottom edge, resting briefly then dissolving
+   - 4 small upper/side shards cling briefly then drop late
+   - 4 tiny corner/edge slivers stay clinging to the frame while hovered
+   - Leave: all shards magnetically fly back and snap shut
    ============================================================================ */
+type ShardBehavior = 'main' | 'delayed' | 'edge';
+
 interface VoronoiShard {
   id: number;
   clip: string;
-  cx: number; // centroid x (0..100)
-  cy: number; // centroid y (0..100)
+  cx: number;
+  cy: number;
+  behavior: ShardBehavior;
   tx: number;
   floorY: number;
   bounce: number;
@@ -569,29 +575,54 @@ interface VoronoiShard {
   delay: number;
 }
 
-function buildVoronoiShards(): VoronoiShard[] {
-  // Hand-tuned asymmetric seeds clustered around an off-center impact at (36, 46)
-  // produces jagged slivers, large slabs, and small chips with zero uniform symmetry
+interface MicroChip {
+  id: number;
+  leftPct: number;
+  size: number;
+  clip: string;
+  dx: number;
+  popY: number;
+  rz: number;
+  delay: number;
+}
+
+function buildCinemaShards(): { shards: VoronoiShard[]; chips: MicroChip[] } {
+  // 28 asymmetric seeds: denser near impact (44, 48), plus tiny corner/edge seeds
   const seeds: Array<[number, number]> = [
-    [11, 14],
-    [33, 9],
-    [61, 15],
-    [89, 12],
-    [23, 35],
-    [40, 39],
-    [54, 34],
-    [77, 37],
-    [94, 48],
-    [9, 58],
-    [31, 56],
-    [46, 62],
-    [68, 60],
-    [15, 87],
-    [47, 89],
-    [84, 85],
+    // Tiny corner / rim seeds (candidates to cling to edges)
+    [4, 8],
+    [96, 9],
+    [5, 92],
+    [95, 91],
+    // Outer ring
+    [22, 8],
+    [46, 7],
+    [72, 10],
+    [92, 34],
+    [93, 66],
+    [74, 91],
+    [49, 93],
+    [24, 90],
+    [8, 66],
+    [7, 34],
+    // Mid ring
+    [24, 28],
+    [42, 24],
+    [62, 26],
+    [78, 32],
+    [77, 56],
+    [64, 74],
+    [44, 75],
+    [25, 70],
+    [20, 49],
+    // Dense impact core around (44, 48)
+    [36, 44],
+    [48, 43],
+    [58, 47],
+    [43, 56],
+    [54, 59],
   ];
 
-  // Exact Sutherland-Hodgman half-plane clipping on [0,100] x [0,100]
   const clipPolygon = (
     poly: Array<[number, number]>,
     ax: number,
@@ -628,10 +659,13 @@ function buildVoronoiShards(): VoronoiShard[] {
   };
 
   const CARD_H = 214;
-  // Stage height is 380px, card centered -> ~83px below card to the container floor
-  const FLOOR_OFFSET = 72;
+  // 3 tiny corner slivers (top-left, top-right, bottom-right) stay clinging to the rim
+  // (bottom-left drops so it never covers the revealed "Résumé" title)
+  const edgeIds = new Set([0, 1, 3]);
+  // 4 small upper/side shards that hang for a beat before dropping late
+  const delayedIds = new Set([4, 6, 7, 13]);
 
-  return seeds.map(([sx, sy], idx) => {
+  const shards: VoronoiShard[] = seeds.map(([sx, sy], idx) => {
     let poly: Array<[number, number]> = [
       [0, 0],
       [100, 0],
@@ -652,21 +686,29 @@ function buildVoronoiShards(): VoronoiShard[] {
     cx /= Math.max(1, poly.length);
     cy /= Math.max(1, poly.length);
 
-    // Deterministic pseudo-random scatter per shard
-    const h1 = Math.sin(idx * 12.9898 + 4.14) * 43758.5453;
+    const h1 = Math.sin(idx * 17.13 + 3.17) * 43758.5453;
     const r1 = h1 - Math.floor(h1);
-    const h2 = Math.sin(idx * 78.233 + 1.73) * 19341.231;
+    const h2 = Math.sin(idx * 63.71 + 1.91) * 19341.231;
     const r2 = h2 - Math.floor(h2);
 
-    const fromImpactX = cx - 36;
-    const tx = Math.round(fromImpactX * 0.95 + (r1 - 0.5) * 34);
-    // Distance from this shard's center to the bottom of the stage container
-    const cyPx = (cy / 100) * CARD_H;
-    const floorY = Math.round(CARD_H - cyPx + FLOOR_OFFSET - 8 - r2 * 14);
-    const bounce = Math.round(10 + r1 * 14);
+    const distFromImpact = Math.hypot(cx - 44, cy - 48) / 68; // 0 (center) -> ~1 (outer)
+    const behavior: ShardBehavior = edgeIds.has(idx)
+      ? 'edge'
+      : delayedIds.has(idx)
+        ? 'delayed'
+        : 'main';
 
-    // Bottom shards start dropping first, upper shards follow slightly later
-    const delay = Number((((100 - cy) / 100) * 0.085 + r2 * 0.025).toFixed(3));
+    const tx = Math.round((cx - 44) * 0.65 + (r1 - 0.5) * 28);
+    // Drop right onto the card's bottom baseline (y = CARD_H = 214px)
+    const cyPx = (cy / 100) * CARD_H;
+    const floorY = Math.max(12, Math.round(CARD_H - cyPx + 4 - r2 * 10));
+    const bounce = Math.round(8 + r1 * 12);
+
+    // Radial fracture propagation: center cracks first (0ms), ripples outward (~145ms)
+    const delay =
+      behavior === 'delayed'
+        ? Number((0.46 + r1 * 0.24).toFixed(3))
+        : Number((distFromImpact * 0.145 + r2 * 0.018).toFixed(3));
 
     const clip = `polygon(${poly
       .map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`)
@@ -677,18 +719,46 @@ function buildVoronoiShards(): VoronoiShard[] {
       clip,
       cx,
       cy,
+      behavior,
       tx,
       floorY,
       bounce,
-      rz: Math.round((r1 - 0.5) * 110),
-      rx: Math.round(28 + r2 * 44),
-      ry: Math.round((r2 - 0.5) * 70),
+      rz: Math.round((r1 - 0.5) * 120),
+      rx: Math.round(30 + r2 * 45),
+      ry: Math.round((r2 - 0.5) * 75),
       delay,
     };
   });
+
+  // 16 secondary micro-splinters bursting along the card's bottom baseline on impact
+  const chipShapes = [
+    'polygon(10% 0%, 100% 25%, 75% 100%, 0% 80%)',
+    'polygon(50% 0%, 100% 70%, 15% 100%)',
+    'polygon(0% 20%, 85% 0%, 100% 85%, 25% 100%)',
+    'polygon(20% 0%, 100% 40%, 60% 100%, 0% 60%)',
+  ];
+
+  const chips: MicroChip[] = Array.from({ length: 16 }, (_, i) => {
+    const h1 = Math.sin(i * 29.31 + 2.4) * 43758.5453;
+    const r1 = h1 - Math.floor(h1);
+    const h2 = Math.sin(i * 81.17 + 0.8) * 19341.231;
+    const r2 = h2 - Math.floor(h2);
+    return {
+      id: i + 1,
+      leftPct: 10 + (i / 15) * 80 + (r1 - 0.5) * 4,
+      size: Math.round(7 + r2 * 8),
+      clip: chipShapes[i % chipShapes.length],
+      dx: Math.round((r1 - 0.5) * 78),
+      popY: -Math.round(16 + r2 * 28),
+      rz: Math.round((r1 - 0.5) * 260),
+      delay: Number((0.36 + r2 * 0.14).toFixed(3)),
+    };
+  });
+
+  return { shards, chips };
 }
 
-const VORONOI_SHARDS = buildVoronoiShards();
+const { shards: VORONOI_SHARDS, chips: IMPACT_CHIPS } = buildCinemaShards();
 
 function ShatterCardSpecimen() {
   const prefersReduced = useReducedMotion();
@@ -731,98 +801,183 @@ function ShatterCardSpecimen() {
       <motion.div
         className="craft-shard-cover craft-shatter-intact"
         animate={{ opacity: shattered ? 0 : 1 }}
-        transition={{ duration: shattered ? 0.03 : 0.14, delay: shattered ? 0 : 0.34 }}
+        transition={{ duration: shattered ? 0.03 : 0.14, delay: shattered ? 0 : 0.36 }}
         aria-hidden="true"
       >
         <div className="craft-face-copy">
-          <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
+          <span className="craft-face-kicker">Hover · Radial Shatter</span>
           <span className="craft-face-title">Case 5</span>
         </div>
       </motion.div>
 
-      {/* 16 irregular Voronoi shards with 6px 3D extruded thickness */}
-      {VORONOI_SHARDS.map((shard) => (
-        <motion.div
-          key={shard.id}
-          className={`craft-shard-3d ${shattered ? 'is-shattered' : ''}`}
-          style={{
-            transformOrigin: `${shard.cx.toFixed(1)}% ${shard.cy.toFixed(1)}%`,
-          }}
-          animate={
-            shattered && !prefersReduced
+      {/* 28 irregular Voronoi 3D shards (main radial, delayed hanging, & clinging edge slivers) */}
+      {VORONOI_SHARDS.map((shard) => {
+        const isEdge = shard.behavior === 'edge';
+        const isDelayed = shard.behavior === 'delayed';
+
+        const activeAnimate =
+          !shattered || prefersReduced
+            ? {
+                x: 0,
+                y: 0,
+                rotateZ: 0,
+                rotateX: 0,
+                rotateY: 0,
+                scale: 1,
+                opacity: prefersReduced && shattered ? 0 : 1,
+              }
+            : isEdge
               ? {
-                  x: [0, shard.tx * 0.72, shard.tx, shard.tx * 1.06],
-                  y: [0, shard.floorY, shard.floorY - shard.bounce, shard.floorY],
-                  rotateZ: [0, shard.rz * 0.8, shard.rz, shard.rz * 1.05],
-                  rotateX: [0, shard.rx, shard.rx * 0.72, shard.rx * 0.85],
-                  rotateY: [0, shard.ry, shard.ry * 0.8, shard.ry * 0.85],
-                  scale: [1, 0.94, 0.92, 0.88],
-                  opacity: [1, 1, 1, 0],
+                  // Tiny corner slivers crack slightly and stay clinging to the card corners
+                  x: shard.cx < 50 ? -2 : 2,
+                  y: shard.cy < 50 ? -2 : 2,
+                  rotateZ: shard.cx < 50 ? -3 : 3,
+                  rotateX: 8,
+                  rotateY: shard.cx < 50 ? -8 : 8,
+                  scale: 1,
+                  opacity: 1,
+                }
+              : isDelayed
+                ? {
+                    // Hang cracked for a beat, then lose grip and drop to card bottom baseline
+                    x: [0, shard.tx * 0.08, shard.tx * 0.78, shard.tx, shard.tx * 1.04],
+                    y: [0, 4, shard.floorY, shard.floorY - shard.bounce * 0.7, shard.floorY],
+                    rotateZ: [0, shard.rz * 0.08, shard.rz * 0.85, shard.rz, shard.rz],
+                    rotateX: [0, 10, shard.rx, shard.rx * 0.8, shard.rx * 0.85],
+                    rotateY: [0, 6, shard.ry, shard.ry * 0.8, shard.ry * 0.85],
+                    scale: [1, 1, 0.92, 0.9, 0.86],
+                    opacity: [1, 1, 1, 1, 0],
+                  }
+                : {
+                    // Radial center-outward shatter -> hit card bottom -> bounce -> rest -> dissolve
+                    x: [0, shard.tx * 0.72, shard.tx, shard.tx * 1.05],
+                    y: [0, shard.floorY, shard.floorY - shard.bounce, shard.floorY],
+                    rotateZ: [0, shard.rz * 0.82, shard.rz, shard.rz * 1.05],
+                    rotateX: [0, shard.rx, shard.rx * 0.75, shard.rx * 0.84],
+                    rotateY: [0, shard.ry, shard.ry * 0.8, shard.ry * 0.85],
+                    scale: [1, 0.94, 0.91, 0.86],
+                    opacity: [1, 1, 1, 0],
+                  };
+
+        const activeTransition = !shattered
+          ? {
+              type: 'spring' as const,
+              stiffness: 260,
+              damping: 24,
+              mass: 0.88,
+              delay: isEdge ? 0 : Math.max(0, 0.14 - shard.delay * 0.25),
+              opacity: { duration: 0.14, delay: 0.02 },
+            }
+          : isEdge
+            ? {
+                type: 'spring' as const,
+                stiffness: 320,
+                damping: 20,
+                delay: 0.12,
+              }
+            : isDelayed
+              ? {
+                  duration: 1.65,
+                  delay: 0.08,
+                  times: [0, 0.34, 0.58, 0.68, 0.76],
+                  ease: [0.34, 0, 0.78, 0.42] as [number, number, number, number],
+                  opacity: {
+                    duration: 1.65,
+                    delay: 0.08,
+                    times: [0, 0.34, 0.74, 0.9, 1],
+                    ease: 'easeOut' as const,
+                  },
                 }
               : {
-                  x: 0,
-                  y: 0,
-                  rotateZ: 0,
-                  rotateX: 0,
-                  rotateY: 0,
-                  scale: 1,
-                  opacity: prefersReduced && shattered ? 0 : 1,
-                }
-          }
-          transition={
-            shattered
-              ? {
                   duration: 1.38,
                   delay: shard.delay,
-                  times: [0, 0.34, 0.44, 0.54],
-                  ease: [0.32, 0, 0.75, 0.45],
+                  times: [0, 0.32, 0.42, 0.52],
+                  ease: [0.34, 0, 0.78, 0.42] as [number, number, number, number],
                   opacity: {
                     duration: 1.38,
                     delay: shard.delay,
-                    times: [0, 0.54, 0.84, 1],
-                    ease: 'easeOut',
+                    times: [0, 0.52, 0.84, 1],
+                    ease: 'easeOut' as const,
                   },
-                }
-              : {
-                  type: 'spring',
-                  stiffness: 250,
-                  damping: 23,
-                  mass: 0.9,
-                  delay: (0.11 - shard.delay) * 0.65,
-                  opacity: {
-                    duration: 0.16,
-                    delay: (0.11 - shard.delay) * 0.35,
-                  },
-                }
-          }
-        >
-          {/* Extruded 3D thickness layers (-6px, -4px, -2px) */}
-          <div
-            className="craft-shard-slice craft-shard-depth-3"
-            style={{ clipPath: shard.clip }}
-          />
-          <div
-            className="craft-shard-slice craft-shard-depth-2"
-            style={{ clipPath: shard.clip }}
-          />
-          <div
-            className="craft-shard-slice craft-shard-depth-1"
-            style={{ clipPath: shard.clip }}
-          />
-          {/* Top face (0px) */}
-          <div
-            className="craft-shard-slice craft-shard-top"
-            style={{ clipPath: shard.clip }}
+                };
+
+        return (
+          <motion.div
+            key={shard.id}
+            className={`craft-shard-3d ${shattered ? 'is-shattered' : ''}`}
+            style={{
+              transformOrigin: `${shard.cx.toFixed(1)}% ${shard.cy.toFixed(1)}%`,
+              zIndex: isEdge ? 4 : 3,
+            }}
+            animate={activeAnimate}
+            transition={activeTransition}
           >
-            <div className="craft-shard-cover">
-              <div className="craft-face-copy">
-                <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
-                <span className="craft-face-title">Case 5</span>
+            {/* 3D extruded thickness walls (-5.5px, -2.8px) + top face (0px) */}
+            <div
+              className="craft-shard-slice craft-shard-depth-3"
+              style={{ clipPath: shard.clip }}
+            />
+            <div
+              className="craft-shard-slice craft-shard-depth-1"
+              style={{ clipPath: shard.clip }}
+            />
+            <div
+              className="craft-shard-slice craft-shard-top"
+              style={{ clipPath: shard.clip }}
+            >
+              <div className="craft-shard-cover">
+                <div className="craft-face-copy">
+                  <span className="craft-face-kicker">Hover · Radial Shatter</span>
+                  <span className="craft-face-title">Case 5</span>
+                </div>
               </div>
             </div>
-          </div>
-        </motion.div>
-      ))}
+          </motion.div>
+        );
+      })}
+
+      {/* Secondary impact micro-splinters popping along the card's bottom baseline */}
+      {!prefersReduced &&
+        IMPACT_CHIPS.map((chip) => (
+          <motion.div
+            key={chip.id}
+            className="craft-impact-chip"
+            style={{
+              left: `${chip.leftPct.toFixed(1)}%`,
+              width: chip.size,
+              height: chip.size,
+              clipPath: chip.clip,
+            }}
+            animate={
+              shattered
+                ? {
+                    x: [0, chip.dx * 0.65, chip.dx, chip.dx * 1.12],
+                    y: [0, chip.popY, 6, 8],
+                    rotateZ: [0, chip.rz * 0.7, chip.rz, chip.rz],
+                    opacity: [0, 1, 1, 0],
+                    scale: [0.5, 1.05, 0.9, 0.6],
+                  }
+                : {
+                    x: 0,
+                    y: 0,
+                    rotateZ: 0,
+                    opacity: 0,
+                    scale: 0.4,
+                  }
+            }
+            transition={
+              shattered
+                ? {
+                    duration: 0.95,
+                    delay: chip.delay,
+                    times: [0, 0.24, 0.54, 1],
+                    ease: 'easeOut',
+                  }
+                : { duration: 0.14 }
+            }
+            aria-hidden="true"
+          />
+        ))}
     </button>
   );
 }
@@ -910,7 +1065,7 @@ export function CraftPage() {
                 <span className="craft-num">05</span>
                 <span className="craft-name">Shatter &amp; Reassemble</span>
               </div>
-              <span className="craft-spec">16 Voronoi 3D shards · floor bounce · snap</span>
+              <span className="craft-spec">28 radial Voronoi shards · secondary burst · rim remnants</span>
             </div>
           </section>
         </main>
