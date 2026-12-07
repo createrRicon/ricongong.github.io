@@ -983,21 +983,52 @@ function ShatterCardSpecimen() {
 }
 
 /* ============================================================================
-   06. Vertical Weave Card (Deconstruct warp strips -> Interlace Side B)
-   12 vertical strips: even/odd alternate opposite Y directions with staggered
-   loom wave, pulling Side A apart while weaving Side B together.
+   06. Cross-Weave Card (2D Vertical Warp + Horizontal Weft, zero seams)
+   8x4 checkerboard loom cells:
+   - (col + row) even -> Vertical Warp (slides up/down)
+   - (col + row) odd  -> Horizontal Weft (slides left/right)
+   Deconstructs Side A along both axes while interlacing Side B seamlessly.
    ============================================================================ */
-const WEAVE_COLS = 12;
-const WEAVE_STRIPS = Array.from({ length: WEAVE_COLS }, (_, i) => {
-  const left = (i / WEAVE_COLS) * 100;
-  const right = ((i + 1) / WEAVE_COLS) * 100;
-  return {
-    id: i,
-    isEven: i % 2 === 0,
-    clip: `polygon(${left.toFixed(3)}% 0%, ${right.toFixed(3)}% 0%, ${right.toFixed(3)}% 100%, ${left.toFixed(3)}% 100%)`,
-    delay: Number((i * 0.022).toFixed(3)),
-  };
-});
+const WEAVE_COLS = 8;
+const WEAVE_ROWS = 4;
+
+interface WeaveCell {
+  id: string;
+  col: number;
+  row: number;
+  isVertical: boolean;
+  dir: 1 | -1;
+  clip: string;
+  delay: number;
+}
+
+const WEAVE_CELLS: WeaveCell[] = (() => {
+  const cells: WeaveCell[] = [];
+  for (let r = 0; r < WEAVE_ROWS; r++) {
+    for (let c = 0; c < WEAVE_COLS; c++) {
+      // Tiny 0.2% bleed on interior edges prevents subpixel hairline seams during motion
+      const l = Math.max(0, (c / WEAVE_COLS) * 100 - (c > 0 ? 0.2 : 0));
+      const ri = Math.min(100, ((c + 1) / WEAVE_COLS) * 100 + (c < WEAVE_COLS - 1 ? 0.2 : 0));
+      const t = Math.max(0, (r / WEAVE_ROWS) * 100 - (r > 0 ? 0.25 : 0));
+      const b = Math.min(100, ((r + 1) / WEAVE_ROWS) * 100 + (r < WEAVE_ROWS - 1 ? 0.25 : 0));
+
+      const isVertical = (c + r) % 2 === 0;
+      const dir: 1 | -1 = isVertical ? (c % 2 === 0 ? -1 : 1) : r % 2 === 0 ? -1 : 1;
+      const wave = (c / (WEAVE_COLS - 1)) * 0.14 + (r / (WEAVE_ROWS - 1)) * 0.06;
+
+      cells.push({
+        id: `${c}-${r}`,
+        col: c,
+        row: r,
+        isVertical,
+        dir,
+        clip: `polygon(${l.toFixed(2)}% ${t.toFixed(2)}%, ${ri.toFixed(2)}% ${t.toFixed(2)}%, ${ri.toFixed(2)}% ${b.toFixed(2)}%, ${l.toFixed(2)}% ${b.toFixed(2)}%)`,
+        delay: Number(wave.toFixed(3)),
+      });
+    }
+  }
+  return cells;
+})();
 
 function VerticalWeaveSpecimen() {
   const prefersReduced = useReducedMotion();
@@ -1013,94 +1044,97 @@ function VerticalWeaveSpecimen() {
       onMouseLeave={() => setHovered(false)}
       onClick={() => setPinned((v) => !v)}
       aria-pressed={woven}
-      aria-label="Vertical Weave Deconstruct and Interlace Card"
+      aria-label="2D Cross-Weave Deconstruct and Interlace Card"
     >
       <div className="craft-weave-frame">
-        {/* Side A (Resting Deep Navy) 12 vertical warp strips — pull apart up/down on hover */}
-        {WEAVE_STRIPS.map((strip) => (
-          <motion.div
-            key={`a-${strip.id}`}
-            className="craft-weave-strip craft-weave-strip-a"
-            style={{ clipPath: strip.clip }}
-            animate={
-              woven && !prefersReduced
-                ? {
-                    y: strip.isEven ? '-112%' : '112%',
-                    opacity: 0,
-                  }
-                : {
-                    y: '0%',
-                    opacity: prefersReduced && woven ? 0 : 1,
-                  }
-            }
-            transition={{
-              type: 'spring',
-              stiffness: woven ? 190 : 230,
-              damping: woven ? 22 : 24,
-              mass: 0.9,
-              delay: woven ? strip.delay : (WEAVE_COLS - 1 - strip.id) * 0.018 + 0.06,
-              opacity: {
-                duration: woven ? 0.24 : 0.16,
-                delay: woven ? strip.delay + 0.12 : (WEAVE_COLS - 1 - strip.id) * 0.018 + 0.06,
-              },
-            }}
-          >
-            <div className="craft-weave-surface-a">
-              <div className="craft-face-copy">
-                <span className="craft-face-kicker">Hover · Vertical Weave</span>
-                <span className="craft-face-title">Case 6</span>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+        {/* Side A (Deep Navy): Warp cells pull vertically, Weft cells pull horizontally */}
+        {WEAVE_CELLS.map((cell) => {
+          const outX = cell.isVertical ? '0%' : `${cell.dir * 108}%`;
+          const outY = cell.isVertical ? `${cell.dir * 112}%` : '0%';
+          const revDelay = Number(((0.2 - cell.delay) * 0.8 + 0.05).toFixed(3));
 
-        {/* Side B (Revealed Woven Magenta-Blue) 12 vertical warp strips — interlace from opposite ends */}
-        {WEAVE_STRIPS.map((strip) => (
-          <motion.div
-            key={`b-${strip.id}`}
-            className="craft-weave-strip craft-weave-strip-b"
-            style={{ clipPath: strip.clip }}
-            initial={false}
-            animate={
-              woven
-                ? {
-                    y: '0%',
-                    opacity: 1,
-                  }
-                : {
-                    y: prefersReduced ? '0%' : strip.isEven ? '112%' : '-112%',
-                    opacity: 0,
-                  }
-            }
-            transition={{
-              type: 'spring',
-              stiffness: woven ? 220 : 190,
-              damping: woven ? 23 : 22,
-              mass: 0.9,
-              delay: woven ? strip.delay + 0.07 : (WEAVE_COLS - 1 - strip.id) * 0.016,
-              opacity: {
-                duration: woven ? 0.18 : 0.2,
-                delay: woven ? strip.delay + 0.05 : (WEAVE_COLS - 1 - strip.id) * 0.016,
-              },
-            }}
-          >
-            <div className="craft-weave-surface-b">
-              <span className="craft-weave-sheen" aria-hidden="true" />
-              <img
-                src={bannerBookIcon}
-                alt=""
-                aria-hidden="true"
-                className="craft-weave-icon"
-              />
-              <div className="craft-face-copy">
-                <span className="craft-face-kicker">Side B · Interlaced</span>
-                <span className="craft-face-title">Intern</span>
+          return (
+            <motion.div
+              key={`a-${cell.id}`}
+              className="craft-weave-strip craft-weave-strip-a"
+              style={{ clipPath: cell.clip }}
+              animate={
+                woven && !prefersReduced
+                  ? { x: outX, y: outY, opacity: 0 }
+                  : { x: '0%', y: '0%', opacity: prefersReduced && woven ? 0 : 1 }
+              }
+              transition={{
+                type: 'spring',
+                stiffness: woven ? 185 : 230,
+                damping: woven ? 22 : 24,
+                mass: 0.9,
+                delay: woven ? cell.delay : revDelay,
+                opacity: {
+                  duration: woven ? 0.24 : 0.16,
+                  delay: woven ? cell.delay + 0.12 : revDelay,
+                },
+              }}
+            >
+              <div className="craft-weave-surface-a">
+                <div className="craft-face-copy">
+                  <span className="craft-face-kicker">Hover · Cross-Weave</span>
+                  <span className="craft-face-title">Case 6</span>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
 
-        {/* Seamless intact caps when settled to prevent 0.5px vertical strip seams */}
+        {/* Side B (Intern): Warp weaves in vertically, Weft weaves in horizontally */}
+        {WEAVE_CELLS.map((cell) => {
+          const fromX = cell.isVertical ? '0%' : `${-cell.dir * 108}%`;
+          const fromY = cell.isVertical ? `${-cell.dir * 112}%` : '0%';
+          const revDelay = Number(((0.2 - cell.delay) * 0.75).toFixed(3));
+
+          return (
+            <motion.div
+              key={`b-${cell.id}`}
+              className="craft-weave-strip craft-weave-strip-b"
+              style={{ clipPath: cell.clip }}
+              initial={false}
+              animate={
+                woven
+                  ? { x: '0%', y: '0%', opacity: 1 }
+                  : {
+                      x: prefersReduced ? '0%' : fromX,
+                      y: prefersReduced ? '0%' : fromY,
+                      opacity: 0,
+                    }
+              }
+              transition={{
+                type: 'spring',
+                stiffness: woven ? 220 : 185,
+                damping: woven ? 23 : 22,
+                mass: 0.9,
+                delay: woven ? cell.delay + 0.065 : revDelay,
+                opacity: {
+                  duration: woven ? 0.18 : 0.2,
+                  delay: woven ? cell.delay + 0.045 : revDelay,
+                },
+              }}
+            >
+              <div className="craft-weave-surface-b">
+                <img
+                  src={bannerBookIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="craft-weave-icon"
+                />
+                <div className="craft-face-copy">
+                  <span className="craft-face-kicker">Side B · Interlaced</span>
+                  <span className="craft-face-title">Intern</span>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+
+        {/* 100% seamless intact caps when settled (zero seams, zero lines) */}
         <motion.div
           className="craft-weave-surface-a craft-weave-cap"
           animate={{ opacity: woven ? 0 : 1 }}
@@ -1108,7 +1142,7 @@ function VerticalWeaveSpecimen() {
           aria-hidden="true"
         >
           <div className="craft-face-copy">
-            <span className="craft-face-kicker">Hover · Vertical Weave</span>
+            <span className="craft-face-kicker">Hover · Cross-Weave</span>
             <span className="craft-face-title">Case 6</span>
           </div>
         </motion.div>
@@ -1119,7 +1153,6 @@ function VerticalWeaveSpecimen() {
           transition={{ duration: woven ? 0.14 : 0.03, delay: woven ? 0.44 : 0 }}
           aria-hidden="true"
         >
-          <span className="craft-weave-sheen" />
           <img src={bannerBookIcon} alt="" className="craft-weave-icon" />
           <div className="craft-face-copy">
             <span className="craft-face-kicker">Side B · Interlaced</span>
@@ -1225,9 +1258,9 @@ export function CraftPage() {
             <div className="craft-meta">
               <div className="craft-meta-left">
                 <span className="craft-num">06</span>
-                <span className="craft-name">Vertical Weave</span>
+                <span className="craft-name">Cross Weave</span>
               </div>
-              <span className="craft-spec">12-strip unweave · vertical interlace</span>
+              <span className="craft-spec">8×4 warp + weft · vertical &amp; horizontal</span>
             </div>
           </section>
         </main>
