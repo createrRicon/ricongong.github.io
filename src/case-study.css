@@ -3042,6 +3042,7 @@
     0 3px 10px rgba(0, 0, 0, 0.42),
     0 1px 3px rgba(0, 0, 0, 0.28);
   transition:
+    opacity 0.14s ease,
     background 0.2s ease,
     border-color 0.18s ease,
     box-shadow 0.2s ease;
@@ -3077,11 +3078,8 @@
 }
 
 .figma-pin-trigger.is-open {
-  background: #2c2c2c;
-  border-color: var(--case-accent, #1a6bff);
-  box-shadow:
-    0 0 0 1px rgba(26, 107, 255, 0.45),
-    0 4px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .figma-pin-avatar {

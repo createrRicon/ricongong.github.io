@@ -118,7 +118,9 @@ export function FigmaCommentPin({
     placement: initialPlacement,
     whileElementsMounted: autoUpdate,
     middleware: [
-      offset(12),
+      offset(({ rects }) => ({
+        mainAxis: -rects.reference.width,
+      })),
       flip({
         fallbackAxisSideDirection: 'start',
         padding: 16,
