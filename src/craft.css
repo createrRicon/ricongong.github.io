@@ -1,0 +1,399 @@
+.craft-page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 28px 24px 88px;
+}
+
+.craft-inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.craft-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 44px;
+}
+
+.craft-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.craft-back:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.craft-nav-tag {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-hero {
+  margin-bottom: 40px;
+}
+
+.craft-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.craft-subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.58);
+  max-width: 560px;
+}
+
+/* 2x2 Specimen Grid */
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.craft-cell {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.craft-cell:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.craft-stage {
+  position: relative;
+  height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.03), transparent 68%);
+  overflow: hidden;
+}
+
+.craft-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.craft-meta-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.craft-num {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #5b93ff;
+  letter-spacing: 0.04em;
+}
+
+.craft-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.craft-spec {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.44);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared Specimen Card Size */
+.craft-specimen-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 214px;
+  cursor: pointer;
+  user-select: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #ffffff;
+  text-align: left;
+  font-family: inherit;
+}
+
+.craft-specimen-wrap:focus-visible {
+  outline: 2px solid #5b93ff;
+  outline-offset: 6px;
+  border-radius: 18px;
+}
+
+/* 01: Vertical Flip */
+.craft-vflip-wrap {
+  perspective: 660px;
+}
+
+.craft-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.craft-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.craft-face-navy {
+  background: #00007d;
+}
+
+.craft-face-orange {
+  background: linear-gradient(90deg, #fa6f32 0%, #fb9337 76.93%);
+}
+
+.craft-inset-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.craft-face-copy {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.craft-face-kicker {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.craft-face-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.craft-vflip-art {
+  position: absolute;
+  width: 182px;
+  height: auto;
+  right: 16px;
+  top: 14px;
+  pointer-events: none;
+}
+
+/* 02: Horizontal Flip + Specular Glare */
+.craft-hflip-wrap {
+  perspective: 820px;
+}
+
+.craft-hflip-front {
+  background: linear-gradient(145deg, #1b1e28 0%, #12141b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.craft-hflip-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.craft-hflip-back {
+  background: linear-gradient(125deg, #7c5cff 0%, #1a6bff 54%, #2fd4b2 100%);
+}
+
+.craft-hflip-art {
+  position: absolute;
+  width: 152px;
+  height: auto;
+  right: 14px;
+  top: 14px;
+  pointer-events: none;
+}
+
+.craft-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  mix-blend-mode: overlay;
+  transition: opacity 0.2s ease;
+}
+
+/* 03: Z-Depth Parallax Stack */
+.craft-zstack-wrap {
+  perspective: 920px;
+}
+
+.craft-zstack-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.craft-z-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+}
+
+.craft-z-base {
+  background: linear-gradient(135deg, #00007d 0%, #091c5a 100%);
+  border: 1px solid rgba(151, 195, 244, 0.22);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.craft-z-mid {
+  inset: 14px;
+  border-radius: 13px;
+  background: rgba(26, 107, 255, 0.16);
+  border: 1px solid rgba(130, 185, 255, 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 18px;
+}
+
+.craft-z-mid-art {
+  width: 118px;
+  height: auto;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.craft-z-top {
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+}
+
+.craft-z-pill {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 20, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.craft-z-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* 04: WebGL GLSL Shader Card */
+.craft-shader-wrap {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  background: radial-gradient(circle at 30% 30%, #1a6bff, #00007d 55%, #fa6f32 100%);
+}
+
+.craft-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.craft-shader-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 14, 18, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (max-width: 860px) {
+  .craft-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .craft-stage {
+    height: 310px;
+    padding: 20px;
+  }
+}

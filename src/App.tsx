@@ -6,6 +6,7 @@ import { ResumePage } from './pages/ResumePage';
 import { AiAgentPage } from './pages/AiAgentPage';
 import { CodeBlockPage } from './pages/CodeBlockPage';
 import { MobilePage } from './pages/MobilePage';
+import { CraftPage } from './pages/CraftPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,6 +27,7 @@ export function App() {
           <Route path="/case/ai-agent" element={<AiAgentPage />} />
           <Route path="/case/code-block" element={<CodeBlockPage />} />
           <Route path="/case/mobile" element={<MobilePage />} />
+          <Route path="/craft" element={<CraftPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </BrowserRouter>
