@@ -549,36 +549,146 @@ function AsciiWipeCardSpecimen() {
 }
 
 /* ============================================================================
-   05. Gravity Shatter & Reassemble Card
+   05. Gravity Shatter & Reassemble Card (Irregular Voronoi 3D Thick Shards)
    Resting: solid deep-navy #00007d cover.
-   Hover: cover shatters into 12 shards that tumble down to the floor and vanish,
-   revealing the vivid Résumé card underneath. Leave: shards fly back up & snap shut.
+   Hover: fractures into 16 irregular Voronoi shards with 6px 3D extruded thickness,
+   tumbles down to bounce & rest briefly on the container floor, then dissolves.
+   Leave: shards fly back up and magnetically snap shut.
    ============================================================================ */
-interface ShardDef {
+interface VoronoiShard {
   id: number;
   clip: string;
+  cx: number; // centroid x (0..100)
+  cy: number; // centroid y (0..100)
   tx: number;
-  fallY: number;
+  floorY: number;
+  bounce: number;
   rz: number;
   rx: number;
   ry: number;
   delay: number;
 }
 
-const SHARDS: ShardDef[] = [
-  { id: 1, clip: 'polygon(0% 0%, 48% 0%, 30% 34%)', tx: -34, fallY: 138, rz: -38, rx: 48, ry: -26, delay: 0.06 },
-  { id: 2, clip: 'polygon(48% 0%, 100% 0%, 66% 30%)', tx: 36, fallY: 146, rz: 42, rx: 52, ry: 28, delay: 0.07 },
-  { id: 3, clip: 'polygon(48% 0%, 66% 30%, 30% 34%)', tx: -6, fallY: 152, rz: 26, rx: 58, ry: -14, delay: 0.05 },
-  { id: 4, clip: 'polygon(0% 0%, 30% 34%, 0% 56%)', tx: -44, fallY: 128, rz: -48, rx: 34, ry: -36, delay: 0.04 },
-  { id: 5, clip: 'polygon(100% 0%, 100% 46%, 66% 30%)', tx: 46, fallY: 132, rz: 46, rx: 38, ry: 34, delay: 0.045 },
-  { id: 6, clip: 'polygon(30% 34%, 66% 30%, 52% 68%)', tx: 8, fallY: 142, rz: -32, rx: 44, ry: 22, delay: 0.03 },
-  { id: 7, clip: 'polygon(0% 56%, 30% 34%, 52% 68%)', tx: -30, fallY: 122, rz: 36, rx: 40, ry: -24, delay: 0.025 },
-  { id: 8, clip: 'polygon(66% 30%, 100% 46%, 52% 68%)', tx: 32, fallY: 126, rz: -34, rx: 42, ry: 26, delay: 0.02 },
-  { id: 9, clip: 'polygon(0% 56%, 52% 68%, 0% 100%)', tx: -38, fallY: 112, rz: -44, rx: 36, ry: -28, delay: 0.01 },
-  { id: 10, clip: 'polygon(0% 100%, 52% 68%, 54% 100%)', tx: -12, fallY: 118, rz: 28, rx: 46, ry: -12, delay: 0.0 },
-  { id: 11, clip: 'polygon(52% 68%, 100% 46%, 100% 100%)', tx: 40, fallY: 110, rz: 40, rx: 38, ry: 30, delay: 0.008 },
-  { id: 12, clip: 'polygon(52% 68%, 100% 100%, 54% 100%)', tx: 16, fallY: 116, rz: -30, rx: 48, ry: 16, delay: 0.0 },
-];
+function buildVoronoiShards(): VoronoiShard[] {
+  // Hand-tuned asymmetric seeds clustered around an off-center impact at (36, 46)
+  // produces jagged slivers, large slabs, and small chips with zero uniform symmetry
+  const seeds: Array<[number, number]> = [
+    [11, 14],
+    [33, 9],
+    [61, 15],
+    [89, 12],
+    [23, 35],
+    [40, 39],
+    [54, 34],
+    [77, 37],
+    [94, 48],
+    [9, 58],
+    [31, 56],
+    [46, 62],
+    [68, 60],
+    [15, 87],
+    [47, 89],
+    [84, 85],
+  ];
+
+  // Exact Sutherland-Hodgman half-plane clipping on [0,100] x [0,100]
+  const clipPolygon = (
+    poly: Array<[number, number]>,
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number
+  ) => {
+    const mx = (ax + bx) / 2;
+    const my = (ay + by) / 2;
+    const nx = bx - ax;
+    const ny = by - ay;
+    const inside = (p: [number, number]) => (p[0] - mx) * nx + (p[1] - my) * ny <= 0;
+    const intersect = (p1: [number, number], p2: [number, number]): [number, number] => {
+      const d1 = (p1[0] - mx) * nx + (p1[1] - my) * ny;
+      const d2 = (p2[0] - mx) * nx + (p2[1] - my) * ny;
+      const t = d1 / (d1 - d2);
+      return [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
+    };
+
+    const out: Array<[number, number]> = [];
+    for (let i = 0; i < poly.length; i++) {
+      const cur = poly[i];
+      const prev = poly[(i + poly.length - 1) % poly.length];
+      const curIn = inside(cur);
+      const prevIn = inside(prev);
+      if (curIn) {
+        if (!prevIn) out.push(intersect(prev, cur));
+        out.push(cur);
+      } else if (prevIn) {
+        out.push(intersect(prev, cur));
+      }
+    }
+    return out;
+  };
+
+  const CARD_H = 214;
+  // Stage height is 380px, card centered -> ~83px below card to the container floor
+  const FLOOR_OFFSET = 72;
+
+  return seeds.map(([sx, sy], idx) => {
+    let poly: Array<[number, number]> = [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+    ];
+    for (let j = 0; j < seeds.length; j++) {
+      if (j === idx) continue;
+      poly = clipPolygon(poly, sx, sy, seeds[j][0], seeds[j][1]);
+    }
+
+    let cx = 0;
+    let cy = 0;
+    for (const [x, y] of poly) {
+      cx += x;
+      cy += y;
+    }
+    cx /= Math.max(1, poly.length);
+    cy /= Math.max(1, poly.length);
+
+    // Deterministic pseudo-random scatter per shard
+    const h1 = Math.sin(idx * 12.9898 + 4.14) * 43758.5453;
+    const r1 = h1 - Math.floor(h1);
+    const h2 = Math.sin(idx * 78.233 + 1.73) * 19341.231;
+    const r2 = h2 - Math.floor(h2);
+
+    const fromImpactX = cx - 36;
+    const tx = Math.round(fromImpactX * 0.95 + (r1 - 0.5) * 34);
+    // Distance from this shard's center to the bottom of the stage container
+    const cyPx = (cy / 100) * CARD_H;
+    const floorY = Math.round(CARD_H - cyPx + FLOOR_OFFSET - 8 - r2 * 14);
+    const bounce = Math.round(10 + r1 * 14);
+
+    // Bottom shards start dropping first, upper shards follow slightly later
+    const delay = Number((((100 - cy) / 100) * 0.085 + r2 * 0.025).toFixed(3));
+
+    const clip = `polygon(${poly
+      .map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`)
+      .join(', ')})`;
+
+    return {
+      id: idx + 1,
+      clip,
+      cx,
+      cy,
+      tx,
+      floorY,
+      bounce,
+      rz: Math.round((r1 - 0.5) * 110),
+      rx: Math.round(28 + r2 * 44),
+      ry: Math.round((r2 - 0.5) * 70),
+      delay,
+    };
+  });
+}
+
+const VORONOI_SHARDS = buildVoronoiShards();
 
 function ShatterCardSpecimen() {
   const prefersReduced = useReducedMotion();
@@ -617,11 +727,11 @@ function ShatterCardSpecimen() {
         </div>
       </motion.div>
 
-      {/* Seamless solid deep-navy cover at rest (prevents 0.5px clip-path seams) */}
+      {/* Seamless solid deep-navy cover at rest */}
       <motion.div
         className="craft-shard-cover craft-shatter-intact"
         animate={{ opacity: shattered ? 0 : 1 }}
-        transition={{ duration: shattered ? 0.03 : 0.14, delay: shattered ? 0 : 0.28 }}
+        transition={{ duration: shattered ? 0.03 : 0.14, delay: shattered ? 0 : 0.34 }}
         aria-hidden="true"
       >
         <div className="craft-face-copy">
@@ -630,22 +740,24 @@ function ShatterCardSpecimen() {
         </div>
       </motion.div>
 
-      {/* 12 deep-navy shards that break, tumble to the floor & fade, then fly back up */}
-      {SHARDS.map((shard) => (
+      {/* 16 irregular Voronoi shards with 6px 3D extruded thickness */}
+      {VORONOI_SHARDS.map((shard) => (
         <motion.div
           key={shard.id}
-          className={`craft-shard ${shattered ? 'is-shattered' : ''}`}
-          style={{ clipPath: shard.clip }}
+          className={`craft-shard-3d ${shattered ? 'is-shattered' : ''}`}
+          style={{
+            transformOrigin: `${shard.cx.toFixed(1)}% ${shard.cy.toFixed(1)}%`,
+          }}
           animate={
             shattered && !prefersReduced
               ? {
-                  x: shard.tx,
-                  y: shard.fallY,
-                  rotateZ: shard.rz,
-                  rotateX: shard.rx,
-                  rotateY: shard.ry,
-                  scale: 0.86,
-                  opacity: 0,
+                  x: [0, shard.tx * 0.72, shard.tx, shard.tx * 1.06],
+                  y: [0, shard.floorY, shard.floorY - shard.bounce, shard.floorY],
+                  rotateZ: [0, shard.rz * 0.8, shard.rz, shard.rz * 1.05],
+                  rotateX: [0, shard.rx, shard.rx * 0.72, shard.rx * 0.85],
+                  rotateY: [0, shard.ry, shard.ry * 0.8, shard.ry * 0.85],
+                  scale: [1, 0.94, 0.92, 0.88],
+                  opacity: [1, 1, 1, 0],
                 }
               : {
                   x: 0,
@@ -660,32 +772,53 @@ function ShatterCardSpecimen() {
           transition={
             shattered
               ? {
-                  duration: 0.44,
+                  duration: 1.38,
                   delay: shard.delay,
-                  ease: [0.42, 0, 0.9, 0.45],
+                  times: [0, 0.34, 0.44, 0.54],
+                  ease: [0.32, 0, 0.75, 0.45],
                   opacity: {
-                    duration: 0.28,
-                    delay: shard.delay + 0.16,
-                    ease: 'easeIn',
+                    duration: 1.38,
+                    delay: shard.delay,
+                    times: [0, 0.54, 0.84, 1],
+                    ease: 'easeOut',
                   },
                 }
               : {
                   type: 'spring',
-                  stiffness: 270,
-                  damping: 24,
-                  mass: 0.85,
-                  delay: (0.07 - shard.delay) * 0.7,
+                  stiffness: 250,
+                  damping: 23,
+                  mass: 0.9,
+                  delay: (0.11 - shard.delay) * 0.65,
                   opacity: {
-                    duration: 0.14,
-                    delay: (0.07 - shard.delay) * 0.4,
+                    duration: 0.16,
+                    delay: (0.11 - shard.delay) * 0.35,
                   },
                 }
           }
         >
-          <div className="craft-shard-cover">
-            <div className="craft-face-copy">
-              <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
-              <span className="craft-face-title">Case 5</span>
+          {/* Extruded 3D thickness layers (-6px, -4px, -2px) */}
+          <div
+            className="craft-shard-slice craft-shard-depth-3"
+            style={{ clipPath: shard.clip }}
+          />
+          <div
+            className="craft-shard-slice craft-shard-depth-2"
+            style={{ clipPath: shard.clip }}
+          />
+          <div
+            className="craft-shard-slice craft-shard-depth-1"
+            style={{ clipPath: shard.clip }}
+          />
+          {/* Top face (0px) */}
+          <div
+            className="craft-shard-slice craft-shard-top"
+            style={{ clipPath: shard.clip }}
+          >
+            <div className="craft-shard-cover">
+              <div className="craft-face-copy">
+                <span className="craft-face-kicker">Hover · Shatter &amp; Drop</span>
+                <span className="craft-face-title">Case 5</span>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -769,7 +902,7 @@ export function CraftPage() {
           </section>
 
           <section className="craft-cell craft-cell-wide">
-            <div className="craft-stage">
+            <div className="craft-stage craft-stage-shatter">
               <ShatterCardSpecimen />
             </div>
             <div className="craft-meta">
@@ -777,7 +910,7 @@ export function CraftPage() {
                 <span className="craft-num">05</span>
                 <span className="craft-name">Shatter &amp; Reassemble</span>
               </div>
-              <span className="craft-spec">12-shard polygon burst · magnetic snap</span>
+              <span className="craft-spec">16 Voronoi 3D shards · floor bounce · snap</span>
             </div>
           </section>
         </main>
