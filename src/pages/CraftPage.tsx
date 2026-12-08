@@ -1073,8 +1073,8 @@ function VerticalWeaveSpecimen() {
     bookImg.onload = paintOffB;
     paintOffB();
 
-    const COLS = 24;
-    const ROWS = 13;
+    const COLS = 16;
+    const ROWS = 9;
     const cellW = W / COLS;
     const cellH = H / ROWS;
 
@@ -1083,111 +1083,116 @@ function VerticalWeaveSpecimen() {
     const easeInOutCubic = (x: number) =>
       x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
-    const drawArtworkWeave = (
-      p: number, // 0 = retracted, 1 = fully woven & tightened
+    // Gapless 3D over-under ribbon shading:
+    // Full-width threads (0 black gaps!) with cylindrical arch highlights & deep
+    // under-pass contact shadows so every crossing unmistakably reads as woven cloth.
+    const drawWovenCell = (
       src: HTMLCanvasElement,
-      shadowAlpha: number,
-      unravel: boolean // true: top-left retracts first; false: top-left weaves in first
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      isHorizontalOnTop: boolean,
+      relief: number // 1 = strong 3D woven relief, 0 = flat settled card
+    ) => {
+      if (w <= 0.2 || h <= 0.2) return;
+      // +0.5px bleed eliminates any subpixel seam between touching ribbons
+      const bw = Math.min(W - x, w + 0.5);
+      const bh = Math.min(H - y, h + 0.5);
+      ctx.drawImage(src, x * dpr, y * dpr, bw * dpr, bh * dpr, x, y, bw, bh);
+
+      if (relief <= 0.01) return;
+
+      // Cylindrical arch shading along the ribbon's travel axis (dark where it dives under,
+      // bright crest where it arches over the perpendicular thread)
+      const grad = isHorizontalOnTop
+        ? ctx.createLinearGradient(x, y, x + w, y)
+        : ctx.createLinearGradient(x, y, x, y + h);
+      const dark = (0.34 * relief).toFixed(3);
+      const light = (0.18 * relief).toFixed(3);
+      grad.addColorStop(0, `rgba(0, 0, 0, ${dark})`);
+      grad.addColorStop(0.24, `rgba(255, 255, 255, ${(0.06 * relief).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(255, 255, 255, ${light})`);
+      grad.addColorStop(0.76, `rgba(255, 255, 255, ${(0.06 * relief).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(0, 0, 0, ${dark})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, bw, bh);
+
+      // Subtle perpendicular bevel along the ribbon's side edges
+      const edgeGrad = isHorizontalOnTop
+        ? ctx.createLinearGradient(x, y, x, y + h)
+        : ctx.createLinearGradient(x, y, x + w, y);
+      const edgeDark = (0.22 * relief).toFixed(3);
+      edgeGrad.addColorStop(0, `rgba(0, 0, 0, ${edgeDark})`);
+      edgeGrad.addColorStop(0.18, 'rgba(0, 0, 0, 0)');
+      edgeGrad.addColorStop(0.82, 'rgba(0, 0, 0, 0)');
+      edgeGrad.addColorStop(1, `rgba(0, 0, 0, ${edgeDark})`);
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(x, y, bw, bh);
+    };
+
+    const drawArtworkWeave = (
+      p: number, // 0 = retracted, 1 = fully woven & relaxed flat
+      src: HTMLCanvasElement,
+      unravel: boolean
     ) => {
       if (p <= 0.002) return;
 
-      // Fine fabric threads (~64% width) during weave, tightening to 100% seamlessly at p -> 1
-      const tighten = easeInOutCubic(clamp01((p - 0.82) / 0.18));
-      const ribbonW = cellW * (0.64 + 0.36 * tighten);
-      const ribbonH = cellH * (0.64 + 0.36 * tighten);
-      const padX = (cellW - ribbonW) / 2;
-      const padY = (cellH - ribbonH) / 2;
-      const shadeStrength = 1 - tighten;
+      // Keep rich 3D woven relief throughout the weave, relaxing smoothly to flat at p -> 1
+      const relax = easeInOutCubic(clamp01((p - 0.84) / 0.16));
+      const relief = 1 - relax;
 
-      // Top-left (c=0, r=0) -> Bottom-right (c=COLS-1, r=ROWS-1) diagonal wave
+      // Two-stage loom choreography (Top-Left -> Bottom-Right):
+      // 1) Vertical warp threads string down first (staggered left -> right)
+      // 2) Horizontal weft shuttles thread across second (staggered top -> bottom),
+      //    visibly diving over & under the warp threads!
       const colExt: number[] = [];
       for (let c = 0; c < COLS; c++) {
         const order = unravel ? 1 - c / (COLS - 1) : c / (COLS - 1);
-        const stagger = order * 0.42;
-        colExt[c] = easeOutCubic(clamp01((p - stagger) / 0.52));
+        const stagger = order * 0.28;
+        colExt[c] = easeOutCubic(clamp01((p - stagger) / 0.42));
       }
+
       const rowExt: number[] = [];
       for (let r = 0; r < ROWS; r++) {
         const order = unravel ? 1 - r / (ROWS - 1) : r / (ROWS - 1);
-        const stagger = order * 0.42 + 0.03;
-        rowExt[r] = easeOutCubic(clamp01((p - stagger) / 0.52));
+        const stagger = 0.14 + order * 0.34;
+        rowExt[r] = easeOutCubic(clamp01((p - stagger) / 0.44));
       }
 
-      const drawSlice = (
-        dx: number,
-        dy: number,
-        dw: number,
-        dh: number,
-        sx: number,
-        sy: number,
-        tint?: string
-      ) => {
-        if (dw <= 0.2 || dh <= 0.2) return;
-        ctx.drawImage(src, sx * dpr, sy * dpr, dw * dpr, dh * dpr, dx, dy, dw, dh);
-        if (tint) {
-          ctx.fillStyle = tint;
-          ctx.fillRect(dx, dy, dw, dh);
-        }
-      };
-
-      const weftTint =
-        shadeStrength > 0.02 ? `rgba(255, 255, 255, ${(0.06 * shadeStrength).toFixed(3)})` : undefined;
-      const warpTint =
-        shadeStrength > 0.02 ? `rgba(0, 0, 0, ${(0.08 * shadeStrength).toFixed(3)})` : undefined;
-
-      // 1. Horizontal weft ribbons growing from LEFT -> RIGHT (or retracting right -> left)
-      for (let r = 0; r < ROWS; r++) {
-        const ext = rowExt[r];
-        if (ext <= 0.001) continue;
-        const len = ext * W;
-        const ry = r * cellH + padY;
-        const rx = unravel ? W - len : 0;
-        drawSlice(rx, ry, len, ribbonH, rx, ry, weftTint);
-      }
-
-      // 2. Vertical warp ribbons growing from TOP -> BOTTOM (or retracting bottom -> top)
-      for (let c = 0; c < COLS; c++) {
-        const ext = colExt[c];
-        if (ext <= 0.001) continue;
-        const len = ext * H;
-        const cx = c * cellW + padX;
-        const cy = unravel ? H - len : 0;
-        drawSlice(cx, cy, ribbonW, len, cx, cy, warpTint);
-      }
-
-      // 3. Alternating OVER-UNDER crossings with real artwork + woven contact shadow
-      const crossingShadow = shadowAlpha * shadeStrength;
+      // Draw every (c, r) cell cleanly with ZERO gaps between threads
       for (let r = 0; r < ROWS; r++) {
         const rExt = rowExt[r];
-        if (rExt <= 0.001) continue;
         const rStart = unravel ? W - rExt * W : 0;
         const rEnd = unravel ? W : rExt * W;
-        const ry = r * cellH + padY;
+        const y = r * cellH;
 
         for (let c = 0; c < COLS; c++) {
           const cExt = colExt[c];
-          if (cExt <= 0.001) continue;
           const cStart = unravel ? H - cExt * H : 0;
           const cEnd = unravel ? H : cExt * H;
-          const cx = c * cellW + padX;
+          const x = c * cellW;
 
-          const ox0 = Math.max(cx, rStart);
-          const ox1 = Math.min(cx + ribbonW, rEnd);
-          const oy0 = Math.max(ry, cStart);
-          const oy1 = Math.min(ry + ribbonH, cEnd);
-          if (ox1 <= ox0 || oy1 <= oy0) continue;
+          // Visible vertical warp segment in this cell
+          const wy0 = Math.max(y, cStart);
+          const wy1 = Math.min(y + cellH, cEnd);
+          const hasWarp = wy1 > wy0 + 0.2;
+
+          // Visible horizontal weft segment in this cell
+          const hx0 = Math.max(x, rStart);
+          const hx1 = Math.min(x + cellW, rEnd);
+          const hasWeft = hx1 > hx0 + 0.2;
+
+          if (!hasWarp && !hasWeft) continue;
 
           const weftOver = (c + r) % 2 === 0;
+
           if (weftOver) {
-            if (crossingShadow > 0.01) {
-              ctx.fillStyle = `rgba(0, 0, 0, ${crossingShadow.toFixed(3)})`;
-              ctx.fillRect(ox0, Math.max(cStart, oy0 - 2), ox1 - ox0, oy1 - oy0 + 4);
-            }
-            drawSlice(ox0, oy0, ox1 - ox0, oy1 - oy0, ox0, oy0, weftTint);
-          } else if (crossingShadow > 0.01) {
-            ctx.fillStyle = `rgba(0, 0, 0, ${crossingShadow.toFixed(3)})`;
-            ctx.fillRect(Math.max(rStart, ox0 - 2), oy0, ox1 - ox0 + 4, oy1 - oy0);
-            drawSlice(ox0, oy0, ox1 - ox0, oy1 - oy0, ox0, oy0, warpTint);
+            if (hasWarp) drawWovenCell(src, x, wy0, cellW, wy1 - wy0, false, relief);
+            if (hasWeft) drawWovenCell(src, hx0, y, hx1 - hx0, cellH, true, relief);
+          } else {
+            if (hasWeft) drawWovenCell(src, hx0, y, hx1 - hx0, cellH, true, relief);
+            if (hasWarp) drawWovenCell(src, x, wy0, cellW, wy1 - wy0, false, relief);
           }
         }
       }
@@ -1205,12 +1210,12 @@ function VerticalWeaveSpecimen() {
       ctx.fillRect(0, 0, W, H);
 
       // Phase 1: Deep-navy Side A unravels diagonally from top-left -> bottom-right
-      const sideAP = 1 - clamp01(p / 0.56);
-      drawArtworkWeave(sideAP, offA, 0.34, true);
+      const sideAP = 1 - clamp01(p / 0.52);
+      drawArtworkWeave(sideAP, offA, true);
 
-      // Phase 2: Real Intern Side B artwork weaves in diagonally from top-left -> bottom-right
-      const sideBP = clamp01((p - 0.14) / 0.86);
-      drawArtworkWeave(sideBP, offB, 0.28, false);
+      // Phase 2: Real Intern Side B artwork weaves in tightly (zero gaps!) from top-left -> bottom-right
+      const sideBP = clamp01((p - 0.12) / 0.88);
+      drawArtworkWeave(sideBP, offB, false);
 
       ctx.restore();
       raf = requestAnimationFrame(render);
