@@ -983,58 +983,173 @@ function ShatterCardSpecimen() {
 }
 
 /* ============================================================================
-   06. Cross-Weave Card (2D Vertical Warp + Horizontal Weft, zero seams)
-   8x4 checkerboard loom cells:
-   - (col + row) even -> Vertical Warp (slides up/down)
-   - (col + row) odd  -> Horizontal Weft (slides left/right)
-   Deconstructs Side A along both axes while interlacing Side B seamlessly.
+   06. Fine Fabric Over-Under Loom Weave (Figma 40000027:205)
+   Canvas 2D renderer with 24 fine vertical warp threads (#8265FF) & 13 fine
+   horizontal weft threads (#DB62FF) that physically pass OVER and UNDER each
+   other at all 312 crossings, unraveling Side A then tightening seamlessly into
+   Side B with zero seams at rest or settled.
    ============================================================================ */
-const WEAVE_COLS = 8;
-const WEAVE_ROWS = 4;
-
-interface WeaveCell {
-  id: string;
-  col: number;
-  row: number;
-  isVertical: boolean;
-  dir: 1 | -1;
-  clip: string;
-  delay: number;
-}
-
-const WEAVE_CELLS: WeaveCell[] = (() => {
-  const cells: WeaveCell[] = [];
-  for (let r = 0; r < WEAVE_ROWS; r++) {
-    for (let c = 0; c < WEAVE_COLS; c++) {
-      // Tiny 0.2% bleed on interior edges prevents subpixel hairline seams during motion
-      const l = Math.max(0, (c / WEAVE_COLS) * 100 - (c > 0 ? 0.2 : 0));
-      const ri = Math.min(100, ((c + 1) / WEAVE_COLS) * 100 + (c < WEAVE_COLS - 1 ? 0.2 : 0));
-      const t = Math.max(0, (r / WEAVE_ROWS) * 100 - (r > 0 ? 0.25 : 0));
-      const b = Math.min(100, ((r + 1) / WEAVE_ROWS) * 100 + (r < WEAVE_ROWS - 1 ? 0.25 : 0));
-
-      const isVertical = (c + r) % 2 === 0;
-      const dir: 1 | -1 = isVertical ? (c % 2 === 0 ? -1 : 1) : r % 2 === 0 ? -1 : 1;
-      const wave = (c / (WEAVE_COLS - 1)) * 0.14 + (r / (WEAVE_ROWS - 1)) * 0.06;
-
-      cells.push({
-        id: `${c}-${r}`,
-        col: c,
-        row: r,
-        isVertical,
-        dir,
-        clip: `polygon(${l.toFixed(2)}% ${t.toFixed(2)}%, ${ri.toFixed(2)}% ${t.toFixed(2)}%, ${ri.toFixed(2)}% ${b.toFixed(2)}%, ${l.toFixed(2)}% ${b.toFixed(2)}%)`,
-        delay: Number(wave.toFixed(3)),
-      });
-    }
-  }
-  return cells;
-})();
-
 function VerticalWeaveSpecimen() {
   const prefersReduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const woven = hovered || pinned;
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const target = useMotionValue(0);
+  const progress = useSpring(target, { stiffness: 105, damping: 20, mass: 1 });
+
+  useEffect(() => {
+    target.set(woven ? 1 : 0);
+  }, [woven, target]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 400;
+    const H = 214;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    const COLS = 24;
+    const ROWS = 13;
+    const cellW = W / COLS;
+    const cellH = H / ROWS;
+
+    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+    const easeInOutCubic = (x: number) =>
+      x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+    const drawWeavePass = (
+      p: number, // 0 = retracted/unwoven, 1 = fully woven & tightened
+      warpColor: string,
+      weftColor: string,
+      shadowAlpha: number,
+      reverseDir: boolean
+    ) => {
+      if (p <= 0.002) return;
+
+      // Ribbon thickness starts fine (~62% of pitch, visible woven fabric gaps)
+      // and tightens smoothly to 100% (seamless) in the last 18% of progress
+      const tighten = easeInOutCubic(clamp01((p - 0.8) / 0.2));
+      const ribbonW = cellW * (0.62 + 0.38 * tighten);
+      const ribbonH = cellH * (0.62 + 0.38 * tighten);
+      const padX = (cellW - ribbonW) / 2;
+      const padY = (cellH - ribbonH) / 2;
+
+      // Compute per-column & per-row extension (0..1) with staggered loom wave
+      const colExt: number[] = [];
+      for (let c = 0; c < COLS; c++) {
+        const stagger = (c / (COLS - 1)) * 0.28;
+        colExt[c] = easeOutCubic(clamp01((p - stagger) / 0.58));
+      }
+      const rowExt: number[] = [];
+      for (let r = 0; r < ROWS; r++) {
+        const stagger = (r / (ROWS - 1)) * 0.26 + 0.06;
+        rowExt[r] = easeOutCubic(clamp01((p - stagger) / 0.58));
+      }
+
+      // 1. Draw full-length horizontal weft ribbons first
+      for (let r = 0; r < ROWS; r++) {
+        const ext = rowExt[r];
+        if (ext <= 0.001) continue;
+        const fromLeft = reverseDir ? r % 2 === 1 : r % 2 === 0;
+        const len = ext * W;
+        const rx = fromLeft ? 0 : W - len;
+        const ry = r * cellH + padY;
+        ctx.fillStyle = weftColor;
+        ctx.fillRect(rx, ry, len, ribbonH);
+      }
+
+      // 2. Draw full-length vertical warp ribbons
+      for (let c = 0; c < COLS; c++) {
+        const ext = colExt[c];
+        if (ext <= 0.001) continue;
+        const fromTop = reverseDir ? c % 2 === 1 : c % 2 === 0;
+        const len = ext * H;
+        const cx = c * cellW + padX;
+        const cy = fromTop ? 0 : H - len;
+        ctx.fillStyle = warpColor;
+        ctx.fillRect(cx, cy, ribbonW, len);
+      }
+
+      // 3. Re-paint alternating OVER crossings so warp & weft truly interlace over/under!
+      const crossingShadow = shadowAlpha * (1 - tighten);
+      for (let r = 0; r < ROWS; r++) {
+        const rExt = rowExt[r];
+        if (rExt <= 0.001) continue;
+        const fromLeft = reverseDir ? r % 2 === 1 : r % 2 === 0;
+        const rStart = fromLeft ? 0 : W - rExt * W;
+        const rEnd = fromLeft ? rExt * W : W;
+        const ry = r * cellH + padY;
+
+        for (let c = 0; c < COLS; c++) {
+          const cExt = colExt[c];
+          if (cExt <= 0.001) continue;
+          const fromTop = reverseDir ? c % 2 === 1 : c % 2 === 0;
+          const cStart = fromTop ? 0 : H - cExt * H;
+          const cEnd = fromTop ? cExt * H : H;
+          const cx = c * cellW + padX;
+
+          // Check if the two ribbons actually overlap at (c, r)
+          const ox0 = Math.max(cx, rStart);
+          const ox1 = Math.min(cx + ribbonW, rEnd);
+          const oy0 = Math.max(ry, cStart);
+          const oy1 = Math.min(ry + ribbonH, cEnd);
+          if (ox1 <= ox0 || oy1 <= oy0) continue;
+
+          const weftOver = (c + r) % 2 === 0;
+          if (weftOver) {
+            // Subtle shadow cast by horizontal weft onto vertical warp
+            if (crossingShadow > 0.01) {
+              ctx.fillStyle = `rgba(0, 0, 0, ${crossingShadow.toFixed(3)})`;
+              ctx.fillRect(ox0, Math.max(cStart, oy0 - 2), ox1 - ox0, oy1 - oy0 + 4);
+            }
+            ctx.fillStyle = weftColor;
+            ctx.fillRect(ox0, oy0, ox1 - ox0, oy1 - oy0);
+          } else if (crossingShadow > 0.01) {
+            // Subtle shadow cast by vertical warp onto horizontal weft
+            ctx.fillStyle = `rgba(0, 0, 0, ${crossingShadow.toFixed(3)})`;
+            ctx.fillRect(Math.max(rStart, ox0 - 2), oy0, ox1 - ox0 + 4, oy1 - oy0);
+            ctx.fillStyle = warpColor;
+            ctx.fillRect(ox0, oy0, ox1 - ox0, oy1 - oy0);
+          }
+        }
+      }
+    };
+
+    let raf = 0;
+    const render = () => {
+      const p = clamp01(progress.get());
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Dark loom bed visible through the woven gaps mid-transition
+      ctx.fillStyle = '#090b14';
+      ctx.fillRect(0, 0, W, H);
+
+      // Phase 1: Deep-navy Side A unravels as p goes 0 -> 0.58
+      const sideAP = 1 - clamp01(p / 0.58);
+      drawWeavePass(sideAP, '#00007d', '#14149e', 0.34, false);
+
+      // Phase 2: Violet (#8265FF) warp & Magenta (#DB62FF) weft weave in as p goes 0.2 -> 1.0
+      const sideBP = clamp01((p - 0.2) / 0.8);
+      drawWeavePass(sideBP, '#8265ff', '#db62ff', 0.26, true);
+
+      ctx.restore();
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [progress]);
 
   return (
     <button
@@ -1044,113 +1159,36 @@ function VerticalWeaveSpecimen() {
       onMouseLeave={() => setHovered(false)}
       onClick={() => setPinned((v) => !v)}
       aria-pressed={woven}
-      aria-label="2D Cross-Weave Deconstruct and Interlace Card"
+      aria-label="Fine Fabric Over-Under Loom Weave Card"
     >
       <div className="craft-weave-frame">
-        {/* Side A (Deep Navy): Warp cells pull vertically, Weft cells pull horizontally */}
-        {WEAVE_CELLS.map((cell) => {
-          const outX = cell.isVertical ? '0%' : `${cell.dir * 108}%`;
-          const outY = cell.isVertical ? `${cell.dir * 112}%` : '0%';
-          const revDelay = Number(((0.2 - cell.delay) * 0.8 + 0.05).toFixed(3));
+        {/* Live 60fps Over-Under Loom Weave Canvas */}
+        <canvas ref={canvasRef} className="craft-weave-canvas" aria-hidden="true" />
 
-          return (
-            <motion.div
-              key={`a-${cell.id}`}
-              className="craft-weave-strip craft-weave-strip-a"
-              style={{ clipPath: cell.clip }}
-              animate={
-                woven && !prefersReduced
-                  ? { x: outX, y: outY, opacity: 0 }
-                  : { x: '0%', y: '0%', opacity: prefersReduced && woven ? 0 : 1 }
-              }
-              transition={{
-                type: 'spring',
-                stiffness: woven ? 185 : 230,
-                damping: woven ? 22 : 24,
-                mass: 0.9,
-                delay: woven ? cell.delay : revDelay,
-                opacity: {
-                  duration: woven ? 0.24 : 0.16,
-                  delay: woven ? cell.delay + 0.12 : revDelay,
-                },
-              }}
-            >
-              <div className="craft-weave-surface-a">
-                <div className="craft-face-copy">
-                  <span className="craft-face-kicker">Hover · Cross-Weave</span>
-                  <span className="craft-face-title">Case 6</span>
-                </div>
-              </div>
-            </motion.div>
-          );
-        })}
-
-        {/* Side B (Intern): Warp weaves in vertically, Weft weaves in horizontally */}
-        {WEAVE_CELLS.map((cell) => {
-          const fromX = cell.isVertical ? '0%' : `${-cell.dir * 108}%`;
-          const fromY = cell.isVertical ? `${-cell.dir * 112}%` : '0%';
-          const revDelay = Number(((0.2 - cell.delay) * 0.75).toFixed(3));
-
-          return (
-            <motion.div
-              key={`b-${cell.id}`}
-              className="craft-weave-strip craft-weave-strip-b"
-              style={{ clipPath: cell.clip }}
-              initial={false}
-              animate={
-                woven
-                  ? { x: '0%', y: '0%', opacity: 1 }
-                  : {
-                      x: prefersReduced ? '0%' : fromX,
-                      y: prefersReduced ? '0%' : fromY,
-                      opacity: 0,
-                    }
-              }
-              transition={{
-                type: 'spring',
-                stiffness: woven ? 220 : 185,
-                damping: woven ? 23 : 22,
-                mass: 0.9,
-                delay: woven ? cell.delay + 0.065 : revDelay,
-                opacity: {
-                  duration: woven ? 0.18 : 0.2,
-                  delay: woven ? cell.delay + 0.045 : revDelay,
-                },
-              }}
-            >
-              <div className="craft-weave-surface-b">
-                <img
-                  src={bannerBookIcon}
-                  alt=""
-                  aria-hidden="true"
-                  className="craft-weave-icon"
-                />
-                <div className="craft-face-copy">
-                  <span className="craft-face-kicker">Side B · Interlaced</span>
-                  <span className="craft-face-title">Intern</span>
-                </div>
-              </div>
-            </motion.div>
-          );
-        })}
-
-        {/* 100% seamless intact caps when settled (zero seams, zero lines) */}
+        {/* Seamless Side A intact surface at rest (p = 0) */}
         <motion.div
           className="craft-weave-surface-a craft-weave-cap"
           animate={{ opacity: woven ? 0 : 1 }}
-          transition={{ duration: woven ? 0.03 : 0.14, delay: woven ? 0 : 0.42 }}
+          transition={{
+            duration: prefersReduced ? 0.2 : woven ? 0.04 : 0.16,
+            delay: prefersReduced ? 0 : woven ? 0 : 0.44,
+          }}
           aria-hidden="true"
         >
           <div className="craft-face-copy">
-            <span className="craft-face-kicker">Hover · Cross-Weave</span>
+            <span className="craft-face-kicker">Hover · Fabric Weave</span>
             <span className="craft-face-title">Case 6</span>
           </div>
         </motion.div>
 
+        {/* Seamless Side B intact surface once woven tight (p = 1) */}
         <motion.div
           className="craft-weave-surface-b craft-weave-cap"
           animate={{ opacity: woven ? 1 : 0 }}
-          transition={{ duration: woven ? 0.14 : 0.03, delay: woven ? 0.44 : 0 }}
+          transition={{
+            duration: prefersReduced ? 0.2 : woven ? 0.18 : 0.04,
+            delay: prefersReduced ? 0 : woven ? 0.46 : 0,
+          }}
           aria-hidden="true"
         >
           <img src={bannerBookIcon} alt="" className="craft-weave-icon" />
@@ -1258,9 +1296,9 @@ export function CraftPage() {
             <div className="craft-meta">
               <div className="craft-meta-left">
                 <span className="craft-num">06</span>
-                <span className="craft-name">Cross Weave</span>
+                <span className="craft-name">Fabric Weave</span>
               </div>
-              <span className="craft-spec">8×4 warp + weft · vertical &amp; horizontal</span>
+              <span className="craft-spec">24×13 over-under loom · warp &amp; weft</span>
             </div>
           </section>
         </main>
