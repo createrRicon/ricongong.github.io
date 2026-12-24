@@ -1,0 +1,12 @@
+build: >-
+  npm ci && npm run build &&
+  mkdir -p .box-release &&
+  cp package.json package-lock.json .box-release/ &&
+  cp -R dist .box-release/ &&
+  npm ci --omit=dev --prefix .box-release
+source: false
+artifacts: [.box-release]
+services:
+  web:
+    cwd: .box-release
+    command: node node_modules/serve/build/main.js --single dist --listen tcp://0.0.0.0:$PORT
